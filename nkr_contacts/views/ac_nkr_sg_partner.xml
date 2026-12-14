@@ -33,7 +33,7 @@
         <field name="model">res.partner</field>
         <field name="inherit_id" ref="account.partner_view_buttons"/>
         <field name="arch" type="xml">
-            <xpath expr="//button[@name='action_view_partner_invoices']//div//span[@class='o_stat_text']" position="replace">
+            <xpath expr="//button[@name='action_view_partner_invoices']//div//span[hasclass('o_stat_text')]" position="replace">
                 <span class="o_stat_text">Amount Exclude Tax</span>
             </xpath>
         </field>
@@ -149,7 +149,7 @@
 
 
     <record id="nkr_partner_franchisee_code_action" model="ir.actions.act_window">
-        <field name="name">Customer Type</field>
+        <field name="name">Franchisee Code</field>
         <field name="type">ir.actions.act_window</field>
         <field name="res_model">nkr.partner.franchisee.code</field>
         <field name="view_mode">list</field>

@@ -1,4 +1,3 @@
-from . import ac_contact
 from . import ac_stock_location
 from . import ac_warranty
 from . import ac_product_master

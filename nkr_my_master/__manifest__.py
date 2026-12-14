@@ -10,14 +10,13 @@ Customisation for  NKR
     - Last updated: 01-Oct-2026
     """,
     'author': 'Alitec Pte Ltd',
-    'depends': ['base', 'contacts', 'stock', 'sale', 'account', 'project', 'helpdesk', 'industry_fsm_sale',
+    'depends': ['base', 'contacts', 'nkr_contacts', 'stock', 'sale', 'account', 'project', 'helpdesk', 'industry_fsm_sale',
                 'account_reports', 'sale_order_type', 'project_sequence', 'l10n_gcc_invoice', 'sale_margin',
                 'stock_landed_costs'],
     'data': [
         'security/access_group.xml',
         'data/aged_partner_balance.xml',
         'data/ir_sequence.xml',
-        'views/ac_nkr_sg_partner.xml',
         'views/ac_stock_location_view.xml',
         'views/ac_nkr_product_view.xml',
         'views/product_master_view.xml',

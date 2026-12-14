@@ -1,7 +1,7 @@
 # Copyright Alitec (<http://alitec.sg>).
 {
     'name': 'NKR - Contact',
-    'version': '20.0.0.0.1',
+    'version': '20.0.0.0.2',
     "category": "Alitec - Custom",
     'summary': '',
     'description': """
@@ -11,10 +11,10 @@
     """,
     'author': 'Alitec Pte Ltd',
     'license': 'LGPL-3',
-    'depends': ['base', 'contacts'],
+    'depends': ['base', 'contacts', 'hr', 'account', 'l10n_my_ubl_pint'],
     'data': [
         'security/ir.access.csv',
-        'security/ac_nkr_sg_partner.xml',
+        'views/ac_nkr_sg_partner.xml',
     ],
     'test': [
     ],

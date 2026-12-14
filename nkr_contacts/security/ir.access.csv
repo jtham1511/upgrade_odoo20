@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_nkr_partner_region,access_nkr_partner_region,nkr.partner.region,base.group_everyone,crud,
+access_nkr_partner_block,access_nkr_partner_block,nkr.partner.block,base.group_everyone,crud,
+access_nkr_partner_lob,access_nkr_partner_lob,nkr.partner.lob,base.group_everyone,crud,
+access_nkr_partner_type,access_nkr_partner_type,nkr.partner.type,base.group_everyone,crud,
+access_nkr_partner_franchisee_code,access_nkr_partner_franchisee_code,nkr.partner.franchisee.code,base.group_everyone,crud,
