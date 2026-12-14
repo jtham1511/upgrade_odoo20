@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="just_pdfform.Many2ManyCheckboxesHorizontalField">
+        <div t-ref="container" class="o_many2many_checkboxes_horizontal" aria-atomic="true">
+            <t t-foreach="items" t-as="item" t-key="item[0]">
+                <table class="o_many2many_checkbox_item" style="border: none; border-collapse: collapse; display: inline-table; margin-right: 0.75rem; margin-bottom: 0.25rem;">
+                    <tr>
+                        <td class="o_checkbox_cell" style="border: none; padding: 0; padding-right: 0.5rem; text-align: left; vertical-align: middle; width: auto; white-space: nowrap;">
+                            <input
+                                type="checkbox"
+                                t-att-id="`checkbox_${item[0]}`"
+                                t-att-checked="isSelected(item)"
+                                t-att-disabled="props.readonly"
+                                t-on-change="(ev) => this.onChange(item[0], ev.target.checked)"
+                                style="margin: 0; vertical-align: middle; width: auto;"
+                            />
+                        </td>
+                        <td class="o_value_cell" style="border: none; padding: 0; text-align: left; vertical-align: middle; white-space: nowrap;">
+                            <span style="vertical-align: middle; text-align: left;">
+                                <t t-esc="item[1]" />
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            </t>
+        </div>
+    </t>
+
+</templates>
+

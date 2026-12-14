@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stock_landed_cost_form_inherit_nkr_my_master" model="ir.ui.view">
+        <field name="name">stock.landed.cost.form.inherit.nkr.my.master</field>
+        <field name="model">stock.landed.cost</field>
+        <field name="inherit_id" ref="stock_landed_costs.view_stock_landed_cost_form"/>
+        <field name="arch" type="xml">
+            <field name="picking_ids" position="before">
+                <field name="include_grn_transfer"/>
+            </field>
+              <xpath expr="//field[@name='picking_ids']" position="attributes">
+                <attribute name="domain">include_grn_transfer and [("picking_type_code", "=", "incoming")] or [('company_id', '=', company_id), ('move_ids.stock_valuation_layer_ids', '!=', False)]</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

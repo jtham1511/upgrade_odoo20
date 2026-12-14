@@ -1,0 +1,494 @@
+<?xml version="1.0" encoding="utf-8"?>
+ <odoo>
+
+<!--      Aged Receivable Report      -->
+
+    <record id="account_reports.aged_receivable_report" model="account.report">
+         <field name="filter_date_range" eval="False"/>
+         <field name="filter_period_comparison" eval="False"/>
+         <field name="column_ids">
+<!--             <record id="account_reports.aged_receivable_report_period5" model="account.report.column">
+                 <field name="name">Period 5</field>
+                 <field name="sequence">9</field>
+             </record>-->
+             <record id="aged_receivable_payment_term" model="account.report.column">
+                 <field name="name">Payment Terms</field>
+                 <field name="expression_label">payment_term</field>
+                 <field name="figure_type">string</field>
+                 <field name="sequence">2</field>
+             </record>
+             <record id="aged_receivable_report_ref" model="account.report.column">
+                 <field name="name">Reference</field>
+                 <field name="expression_label">partner_ref</field>
+                 <field name="figure_type">string</field>
+                 <field name="sequence">3</field>
+             </record>
+             <record id="aged_receivable_partner_lob" model="account.report.column">
+                 <field name="name">Line of Business</field>
+                 <field name="expression_label">partner_lob</field>
+                 <field name="figure_type">string</field>
+                 <field name="sequence">4</field>
+             </record>
+             <record id="aged_receivable_assigned_sales_person" model="account.report.column">
+                 <field name="name">Assigned Salesperson</field>
+                 <field name="expression_label">assigned_sales_person</field>
+                 <field name="figure_type">string</field>
+                 <field name="sequence">5</field>
+             </record>
+             <record id="account_reports.aged_receivable_report_period0" model="account.report.column">
+                 <field name="sequence">8</field>
+             </record>
+             <record id="account_reports.aged_receivable_report_period1" model="account.report.column">
+                 <field name="sequence">9</field>
+             </record>
+             <record id="account_reports.aged_receivable_report_period2" model="account.report.column">
+                 <field name="sequence">10</field>
+             </record>
+             <record id="account_reports.aged_receivable_report_period3" model="account.report.column">
+                 <field name="sequence">11</field>
+             </record>
+             <record id="account_reports.aged_receivable_report_period4" model="account.report.column">
+                 <field name="sequence">12</field>
+             </record>
+             <record id="account_reports.aged_receivable_report_period5" model="account.report.column">
+                 <field name="sequence">13</field>
+                 <field name="name">> 6 months</field>
+            </record>
+             <record id="aged_receivable_report_period_6" model="account.report.column">
+                 <field name="sequence">14</field>
+                 <field name="name"> > 1 year</field>
+                 <field name="expression_label">period6</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_receivable_report_period_7" model="account.report.column">
+                 <field name="sequence">15</field>
+                 <field name="name"> > 2 year</field>
+                 <field name="expression_label">period7</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_receivable_report_period_8" model="account.report.column">
+                 <field name="sequence">16</field>
+                 <field name="name">Older</field>
+                 <field name="expression_label">period8</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="account_reports.aged_receivable_report_total" model="account.report.column">
+                <field name="sequence">17</field>
+            </record>
+
+             <!-- Invoice Currency Columns -->
+             <record id="aged_receivable_report_period_9" model="account.report.column">
+                 <field name="sequence">18</field>
+                 <field name="name">At Date (Inv Curr) </field>
+                 <field name="expression_label">period9</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_receivable_report_period_10" model="account.report.column">
+                 <field name="sequence">19</field>
+                 <field name="name">Period 1 (Inv Curr) </field>
+                 <field name="expression_label">period10</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_receivable_report_period_11" model="account.report.column">
+                 <field name="sequence">20</field>
+                 <field name="name"> Period 2 (Inv Curr)</field>
+                 <field name="expression_label">period11</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_receivable_report_period_12" model="account.report.column">
+                 <field name="sequence">21</field>
+                 <field name="name">Period 3 (Inv Curr) </field>
+                 <field name="expression_label">period12</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_receivable_report_period_13" model="account.report.column">
+                 <field name="sequence">22</field>
+                 <field name="name">Period 4 (Inv Curr) </field>
+                 <field name="expression_label">period13</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_receivable_report_period_14" model="account.report.column">
+                 <field name="sequence">23</field>
+                 <field name="name">> 6 months (Inv Curr) </field>
+                 <field name="expression_label">period14</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_receivable_report_period_15" model="account.report.column">
+                 <field name="sequence">24</field>
+                 <field name="name">&gt; 1 year (Inv Curr) </field>
+                 <field name="expression_label">period15</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_receivable_report_period_16" model="account.report.column">
+                 <field name="sequence">25</field>
+                 <field name="name">&gt; 2 year (Inv Curr) </field>
+                 <field name="expression_label">period16</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_receivable_report_period_17" model="account.report.column">
+                 <field name="sequence">26</field>
+                 <field name="name">Older (Inv Curr)</field>
+                 <field name="expression_label">period17</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="account_reports.aged_receivable_report_amount_currency" model="account.report.column">
+                 <field name="name">Total (Inv Curr)</field>
+                 <field name="sequence">27</field>
+             </record>
+         </field>
+         <field name="line_ids">
+           <record id="account_reports.aged_receivable_line" model="account.report.line">
+               <field name="expression_ids">
+                   <record id="aged_receivable_line_payment_term" model="account.report.expression">
+                       <field name="label">payment_term</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">payment_term</field>
+                   </record>
+                   <record id="aged_receivable_line_partner_ref" model="account.report.expression">
+                       <field name="label">partner_ref</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">partner_ref</field>
+                   </record>
+                   <record id="aged_receivable_line_partner_lob" model="account.report.expression">
+                       <field name="label">partner_lob</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">partner_lob</field>
+                   </record>
+                   <record id="aged_receivable_line_assigned_sales_person" model="account.report.expression">
+                       <field name="label">assigned_sales_person</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">assigned_sales_person</field>
+                   </record>
+                   <record id="aged_receivable_line_period6" model="account.report.expression">
+                         <field name="label">period6</field>
+                         <field name="engine">custom</field>
+                         <field name="formula">_report_custom_engine_aged_receivable</field>
+                         <field name="subformula">period6</field>
+                         <field name="auditable" eval="True"/>
+                     </record>
+                   <record id="aged_receivable_line_period7" model="account.report.expression">
+                       <field name="label">period7</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">period7</field>
+                       <field name="auditable" eval="True"/>
+                   </record>
+                   <record id="aged_receivable_line_period8" model="account.report.expression">
+                       <field name="label">period8</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">period8</field>
+                       <field name="auditable" eval="True"/>
+                   </record>
+                   <!-- Invoice Currency Expressions -->
+                   <record id="aged_receivable_line_period9" model="account.report.expression">
+                       <field name="label">period9</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">period9</field>
+                   </record>
+                   <record id="aged_receivable_line_period10" model="account.report.expression">
+                       <field name="label">period10</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">period10</field>
+                   </record>
+                   <record id="aged_receivable_line_period11" model="account.report.expression">
+                       <field name="label">period11</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">period11</field>
+                   </record>
+                   <record id="aged_receivable_line_period12" model="account.report.expression">
+                       <field name="label">period12</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">period12</field>
+                   </record>
+                   <record id="aged_receivable_line_period13" model="account.report.expression">
+                       <field name="label">period13</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">period13</field>
+                   </record>
+                   <record id="aged_receivable_line_period14" model="account.report.expression">
+                       <field name="label">period14</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">period14</field>
+                   </record>
+                   <record id="aged_receivable_line_period15" model="account.report.expression">
+                       <field name="label">period15</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">period15</field>
+                   </record>
+                   <record id="aged_receivable_line_period16" model="account.report.expression">
+                       <field name="label">period16</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">period16</field>
+                   </record>
+                   <record id="aged_receivable_line_period17" model="account.report.expression">
+                       <field name="label">period17</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_receivable</field>
+                       <field name="subformula">period17</field>
+                   </record>
+               </field>
+           </record>
+         </field>
+     </record>
+
+<!--     Aged Payable Report      -->
+
+    <record id="account_reports.aged_payable_report" model="account.report">
+         <field name="filter_date_range" eval="False"/>
+         <field name="filter_period_comparison" eval="False"/>
+         <field name="column_ids">
+             <record id="aged_payable_payment_term" model="account.report.column">
+                 <field name="name">Payment Terms</field>
+                 <field name="expression_label">payment_term</field>
+                 <field name="figure_type">string</field>
+                 <field name="sequence">1</field>
+             </record>
+             <record id="aged_payable_report_ref" model="account.report.column">
+                 <field name="name">Reference</field>
+                 <field name="expression_label">partner_ref</field>
+                 <field name="figure_type">string</field>
+                 <field name="sequence">2</field>
+             </record>
+             <record id="account_reports.aged_payable_report_invoice_date" model="account.report.column">
+                <field name="sequence">3</field>
+            </record>
+            <record id="account_reports.aged_payable_report_amount_currency" model="account.report.column">
+                <field name="sequence">4</field>
+            </record>
+            <record id="account_reports.aged_payable_report_currency" model="account.report.column">
+                <field name="sequence">5</field>
+            </record>
+            <record id="account_reports.aged_payable_report_account_name" model="account.report.column">
+                <field name="sequence">6</field>
+            </record>
+            <record id="account_reports.aged_payable_report_period0" model="account.report.column">
+                <field name="sequence">7</field>
+            </record>
+            <record id="account_reports.aged_payable_report_period1" model="account.report.column">
+                <field name="sequence">8</field>
+            </record>
+            <record id="account_reports.aged_payable_report_period2" model="account.report.column">
+                <field name="sequence">9</field>
+            </record>
+            <record id="account_reports.aged_payable_report_period3" model="account.report.column">
+                <field name="sequence">10</field>
+            </record>
+            <record id="account_reports.aged_payable_report_period4" model="account.report.column">
+                <field name="sequence">11</field>
+            </record>
+            <record id="account_reports.aged_payable_report_period5" model="account.report.column">
+                <field name="sequence">12</field>
+                <field name="name"> > 6 months</field>
+            </record>
+             <record id="aged_payable_report_period_6" model="account.report.column">
+                 <field name="sequence">14</field>
+                 <field name="name">&gt; 1 year</field>
+                 <field name="expression_label">period6</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_payable_report_period_7" model="account.report.column">
+                 <field name="sequence">15</field>
+                 <field name="name">&gt; 2 year</field>
+                 <field name="expression_label">period7</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_payable_report_period_8" model="account.report.column">
+                 <field name="sequence">16</field>
+                 <field name="name">Older</field>
+                 <field name="expression_label">period8</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="account_reports.aged_payable_report_total" model="account.report.column">
+                 <field name="sequence">17</field>
+             </record>
+
+             <!-- Invoice Currency Columns -->
+             <record id="aged_payable_report_period_9" model="account.report.column">
+                 <field name="sequence">18</field>
+                 <field name="name">At Date (Inv Curr)</field>
+                 <field name="expression_label">period9</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_payable_report_period_10" model="account.report.column">
+                 <field name="sequence">19</field>
+                 <field name="name">Period 1 (Inv Curr)</field>
+                 <field name="expression_label">period10</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_payable_report_period_11" model="account.report.column">
+                 <field name="sequence">20</field>
+                 <field name="name">Period 2 (Inv Curr)</field>
+                 <field name="expression_label">period11</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_payable_report_period_12" model="account.report.column">
+                 <field name="sequence">21</field>
+                 <field name="name">Period 3 (Inv Curr)</field>
+                 <field name="expression_label">period12</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_payable_report_period_13" model="account.report.column">
+                 <field name="sequence">22</field>
+                 <field name="name">Period 4 (Inv Curr)</field>
+                 <field name="expression_label">period13</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_payable_report_period_14" model="account.report.column">
+                 <field name="sequence">23</field>
+                 <field name="name"> > 6 months (Inv Curr)</field>
+                 <field name="expression_label">period14</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_payable_report_period_15" model="account.report.column">
+                 <field name="sequence">24</field>
+                 <field name="name"> > 1 year (Inv Curr)</field>
+                 <field name="expression_label">period15</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_payable_report_period_16" model="account.report.column">
+                 <field name="sequence">25</field>
+                 <field name="name"> > 2 year (Inv Curr)</field>
+                 <field name="expression_label">period16</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="aged_payable_report_period_17" model="account.report.column">
+                 <field name="sequence">26</field>
+                 <field name="name">Older (Inv Curr)</field>
+                 <field name="expression_label">period17</field>
+                 <field name="sortable" eval="True"/>
+             </record>
+             <record id="account_reports.aged_payable_report_amount_currency" model="account.report.column">
+                <field name="name">Total (Inv Curr)</field>
+                 <field name="sequence">27</field>
+            </record>
+         </field>
+         <field name="line_ids">
+           <record id="account_reports.aged_payable_line" model="account.report.line">
+               <field name="expression_ids">
+                   <record id="aged_payable_line_payment_term" model="account.report.expression">
+                       <field name="label">payment_term</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_payable</field>
+                       <field name="subformula">payment_term</field>
+                   </record>
+                   <record id="aged_payable_line_partner_ref" model="account.report.expression">
+                       <field name="label">partner_ref</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_payable</field>
+                       <field name="subformula">partner_ref</field>
+                   </record>
+                   <record id="aged_payable_line_period6" model="account.report.expression">
+                       <field name="label">period6</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_payable</field>
+                       <field name="subformula">period6</field>
+                       <field name="auditable" eval="True"/>
+                   </record>
+                   <record id="aged_payable_line_period7" model="account.report.expression">
+                       <field name="label">period7</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_payable</field>
+                       <field name="subformula">period7</field>
+                       <field name="auditable" eval="True"/>
+                   </record>
+                   <record id="aged_payable_line_period8" model="account.report.expression">
+                       <field name="label">period8</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_payable</field>
+                       <field name="subformula">period8</field>
+                       <field name="auditable" eval="True"/>
+                   </record>
+                   <!-- Invoice Currency Expressions -->
+                   <record id="aged_payable_line_period9" model="account.report.expression">
+                       <field name="label">period9</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_payable</field>
+                       <field name="subformula">period9</field>
+                   </record>
+                   <record id="aged_payable_line_period10" model="account.report.expression">
+                       <field name="label">period10</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_payable</field>
+                       <field name="subformula">period10</field>
+                   </record>
+
+                   <record id="aged_payable_line_period11" model="account.report.expression">
+                       <field name="label">period11</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_payable</field>
+                       <field name="subformula">period11</field>
+                   </record>
+
+                   <record id="aged_payable_line_period12" model="account.report.expression">
+                       <field name="label">period12</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_payable</field>
+                       <field name="subformula">period12</field>
+                   </record>
+
+                   <record id="aged_payable_line_period13" model="account.report.expression">
+                       <field name="label">period13</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_payable</field>
+                       <field name="subformula">period13</field>
+                   </record>
+
+                   <record id="aged_payable_line_period14" model="account.report.expression">
+                       <field name="label">period14</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_payable</field>
+                       <field name="subformula">period14</field>
+                   </record>
+
+                   <record id="aged_payable_line_period15" model="account.report.expression">
+                       <field name="label">period15</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_payable</field>
+                       <field name="subformula">period15</field>
+                   </record>
+
+                   <record id="aged_payable_line_period16" model="account.report.expression">
+                       <field name="label">period16</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_payable</field>
+                       <field name="subformula">period16</field>
+                   </record>
+
+                   <record id="aged_payable_line_period17" model="account.report.expression">
+                       <field name="label">period17</field>
+                       <field name="engine">custom</field>
+                       <field name="formula">_report_custom_engine_aged_payable</field>
+                       <field name="subformula">period17</field>
+                   </record>
+               </field>
+           </record>
+         </field>
+     </record>
+
+<!--     General Ledger Report      -->
+
+    <record id="account_reports.general_ledger_report" model="account.report">
+        <field name="column_ids">
+            <record id="general_ledger_report_partner_ref" model="account.report.column">
+                <field name="name">Partner Reference</field>
+                <field name="expression_label">partner_ref</field>
+                <field name="figure_type">string</field>
+                <field name="sequence">40</field>
+            </record>
+        </field>
+    </record>
+
+</odoo>

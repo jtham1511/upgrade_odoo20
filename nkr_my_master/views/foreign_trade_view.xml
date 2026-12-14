@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="foreign_trade_view_tree" model="ir.ui.view">
+        <field name="name">foreign_trade_view_tree</field>
+        <field name="model">foreign.trade</field>
+        <field name="arch" type="xml">
+            <list string="Foreign Trade" editable="bottom">
+                <field name="tariff_no"/>
+                <field name="name"/>
+                <field name="supp_unit"/>
+                <field name="hs_code"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="nkr_foreign_trade_action" model="ir.actions.act_window">
+        <field name="name">Foreign Trade</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">foreign.trade</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_nkr_foreign_trade_action"
+        parent="sale.menu_sale_config" 
+        action="nkr_foreign_trade_action" 
+        sequence="20"
+    />
+
+</odoo>

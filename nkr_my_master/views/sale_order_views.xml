@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_sale_order_tree_inherit_nkr" model="ir.ui.view">
+        <field name="name">sale.order.tree.nkr</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.sale_order_tree"/>
+        <field name="arch" type="xml">
+            <field name='name' position="after">
+                <field name="invoice_ids" widget='many2many_tags' string="Invoice Reference" optional="show"/>
+                <field name="type_id" optional="hide"/>
+                <field name="ext_doc_ref" optional="hide"/>
+                <field name="partner_status" optional="hide"/>
+                <field name="partner_region" optional="hide"/>
+                <field name="partner_block" optional="hide"/>
+                <field name="partner_lob" optional="hide"/>
+                <field name="partner_type" optional="hide"/>
+                <field name="partner_franchisee_code" optional="hide"/>
+            </field>
+            <xpath expr="//field[@name='user_id']" position="attributes">
+                <attribute name="column_invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="assigned_sales_persion_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+
+    <record id="nkr_sale_order_form_inherit" model="ir.ui.view">
+        <field name="name">nkr.sale.order.form.inherit</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="ext_doc_ref"/>
+                <field name="client_order_ref" position="move"/>
+            </xpath>
+            <xpath expr="//page[@name='other_information']//field[@name='user_id']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//page[@name='other_information']//field[@name='user_id']" position="after">
+                <field name="assigned_sales_persion_id"/>
+                <field name="sale_coordination_id"/>
+            </xpath>
+            <xpath expr="//page[@name='order_lines']/field[@name='order_line']/list[1]/field[@name='product_uom_qty']" position="after">
+                <field name="hs_code" optional="show"/>
+                <field name="sale_location" optional="hide"/>
+                <field name="task_id" optional="hide"/>
+                <field name="maintenance_note" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']//list//field[@name='discount']" position="before">
+                <field name="price_tax"/>
+            </xpath>
+            <xpath expr="//field[@name='sale_order_template_id']" position="after">
+                <field name="attention"/>
+            </xpath>
+
+        </field>
+    </record>
+
+     <record id="sale_margin_sale_order_line_form_inherits" model="ir.ui.view">
+        <field name="name">nkr.sale.order.margin.inherits.form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale_margin.sale_margin_sale_order_line_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='order_line']/list//field[@name='margin_percent']" position="before">
+                <field name="is_price_readonly_user" column_invisible="True"/>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list//field[@name='margin']" position="attributes">
+                <attribute name="groups">!nkr_my_master.product_price_hidden</attribute>
+                <attribute name="readonly">is_price_readonly_user</attribute>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list//field[@name='margin_percent']" position="attributes">
+                <attribute name="groups">!nkr_my_master.product_price_hidden</attribute>
+                <attribute name="readonly">is_price_readonly_user</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

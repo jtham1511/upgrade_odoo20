@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 向导表单视图 -->
+    <record id="view_batch_pdf_print_wizard_form" model="ir.ui.view">
+        <field name="name">batch.pdf.print.wizard.form</field>
+        <field name="model">batch.pdf.print.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="record_count" readonly="1"/> 
+                            <span>条记录批量打印</span>
+                        </h1>
+                    </div>
+                    
+                    <group>
+                        <group>
+                            <field name="record_model" readonly="1"/>
+                            <field name="view_id" options="{'no_create': True, 'no_edit': True}"/>
+                        </group>
+                        <group>
+                            <field name="pdf_template_id" readonly="1"/>
+                            <field name="pdf_template_name" readonly="1"/>
+                        </group>
+                    </group>
+                    
+                    <notebook>
+                        <page string="打印说明">
+                            <div class="alert alert-info" role="alert">
+                                <h4>批量打印说明</h4>
+                                <ul>
+                                    <li><strong>相同背景：</strong>所有记录将使用相同的 PDF 模板作为背景</li>
+                                    <li><strong>相同布局：</strong>字段位置和样式完全一致</li>
+                                    <li><strong>多页 PDF：</strong>每条记录生成一页，最终合并为单个 PDF 文件</li>
+                                    <li><strong>性能提示：</strong>建议一次打印不超过 100 条记录</li>
+                                </ul>
+                            </div>
+                        </page>
+                        
+                        <page string="高级选项">
+                            <group>
+                                <field name="record_ids_json" readonly="1" widget="text"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                
+                <footer>
+                    <button string="开始打印" 
+                            name="action_print" 
+                            type="object" 
+                            class="btn-primary" 
+                            icon="fa-print"/>
+                    <button string="取消" 
+                            special="cancel" 
+                            class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    
+    <!-- 通用的批量打印向导动作（可从任何模型调用） -->
+    <record id="action_batch_pdf_print_wizard_generic" model="ir.actions.act_window">
+        <field name="name">批量打印 PDF</field>
+        <field name="res_model">batch.pdf.print.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    
+    <!-- 
+        示例：为特定模型添加批量打印按钮
+        复制以下代码并修改 binding_model_id 以适配您的模型
+    -->
+    
+    <!-- 示例 1：为 sale.order 添加批量打印 -->
+    <!--
+    <record id="action_batch_pdf_print_sale_order" model="ir.actions.act_window">
+        <field name="name">批量打印销售订单</field>
+        <field name="res_model">batch.pdf.print.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_view_types">list</field>
+    </record>
+    -->
+    
+    <!-- 示例 2：为 hr.employee 添加批量打印 -->
+    <!--
+    <record id="action_batch_pdf_print_hr_employee" model="ir.actions.act_window">
+        <field name="name">批量打印员工证件</field>
+        <field name="res_model">batch.pdf.print.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_view_types">list</field>
+    </record>
+    -->
+</odoo>
+

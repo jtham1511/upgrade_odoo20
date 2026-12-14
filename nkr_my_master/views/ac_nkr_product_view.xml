@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="nkrmy_view_product_template_only_form_inherited" model="ir.ui.view">
+        <field name="name">nkrmy.view.product.template.only.form.inherited</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='internal_notes']" position="before">
+                <group>
+                    <group string="NKR Information">
+                        <field name="categ_id" position="move"/>
+                        <field name="product_group_id"/>
+                        <field name="service_item_group_id"/>
+                        <field name="item_group_id"/>
+                        <field name="item_type_id"/>
+                    </group>
+                    <group string="NKR Posting Info">
+                        <field name="gen_prod_posting_group_id"/>
+                    </group>
+                </group>
+            </xpath>
+            <xpath expr="//page[@name='inventory']" position="after">
+                <page string="NKR Product" name="nkr_product" invisible="type in ['service', 'combo']">
+                    <group>
+                        <group string="Product Info">
+                            <field name="model_id"/>
+
+                        </group>
+                        <group>
+
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+            <xpath expr="//group[@name='inventory']" position="inside">
+                <group name="nkr_dimensions" string="NKR Dimensions">
+                    <field name="product_dimension" string="Dimension Display" />
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

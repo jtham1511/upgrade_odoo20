@@ -1,0 +1,72 @@
+/* Horizontal Many2Many Checkboxes Widget - Invisible Table Layout */
+/* Each item is an invisible table that can wrap independently */
+
+.o_many2many_checkboxes_horizontal {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: normal !important;
+    /* Allow wrapping of inline-table elements */
+    word-spacing: 0 !important;
+    letter-spacing: 0 !important;
+}
+
+/* Default: left align (will be overridden by JavaScript if needed) */
+.o_many2many_checkboxes_horizontal {
+    text-align: left !important;
+}
+
+.o_many2many_checkbox_item {
+    border: none !important;
+    border-collapse: collapse !important;
+    display: inline-table !important;
+    margin-right: 0.75rem !important;
+    margin-bottom: 0.25rem !important;
+    vertical-align: middle !important;
+    /* Ensure items flow horizontally */
+    float: none !important;
+}
+
+.o_many2many_checkbox_item tr {
+    display: table-row !important;
+}
+
+/* Checkbox column - fixed width to ensure consistent alignment */
+.o_many2many_checkbox_item .o_checkbox_cell {
+    border: none !important;
+    padding: 0 !important;
+    padding-right: 0.5rem !important;
+    text-align: left !important;
+    vertical-align: middle !important;
+    width: auto !important;
+    min-width: 1.5rem !important;
+    max-width: 1.5rem !important;
+    white-space: nowrap !important;
+}
+
+/* Value column - flexible width */
+.o_many2many_checkbox_item .o_value_cell {
+    border: none !important;
+    padding: 0 !important;
+    text-align: left !important;
+    vertical-align: middle !important;
+    white-space: nowrap !important;
+    width: auto !important;
+}
+
+.o_many2many_checkbox_item input[type="checkbox"] {
+    margin: 0 !important;
+    vertical-align: middle !important;
+    display: inline-block !important;
+    width: auto !important;
+}
+
+.o_many2many_checkbox_item span {
+    vertical-align: middle !important;
+    text-align: left !important;
+    display: inline-block !important;
+    white-space: nowrap !important;
+}
+
+

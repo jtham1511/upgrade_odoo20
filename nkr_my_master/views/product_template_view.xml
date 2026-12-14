@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="nkr_product_template_only_form_view_inherit" model="ir.ui.view">
+        <field name="name">nkr.product.template.only.form.view.inherit</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <field name="item_type_id" position="after">
+                <field name="foreign_trade_id"/>
+            </field>
+        </field>
+    </record>
+
+     <record id="product_template_form_readonly_price_group" model="ir.ui.view">
+        <field name="name">product.template.form.readonly.price</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//group[@name='group_general']" position="inside">
+                <field name="is_price_readonly_user" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='list_price']" position="attributes">
+                <attribute name="groups">!nkr_my_master.product_price_hidden</attribute>
+                <attribute name="readonly">is_price_readonly_user</attribute>
+            </xpath>
+            <xpath expr="//field[@name='standard_price']" position="attributes">
+                <attribute name="groups">!nkr_my_master.product_price_hidden</attribute>
+                <attribute name="readonly">is_price_readonly_user</attribute>
+            </xpath>
+            <xpath expr="//div[@name='list_price_uom']//field[@name='uom_id']" position="attributes">
+                <attribute name="groups">!nkr_my_master.product_price_hidden</attribute>
+                <attribute name="readonly">is_price_readonly_user</attribute>
+            </xpath>
+            <xpath expr="//label[@for='list_price']" position="attributes">
+                <attribute name="groups">!nkr_my_master.product_price_hidden</attribute>
+            </xpath>
+            <xpath expr="//div[@name='list_price_uom']" position="attributes">
+                <attribute name="groups">!nkr_my_master.product_price_hidden</attribute>
+            </xpath>
+            <xpath expr="//label[@for='standard_price']" position="attributes">
+                <attribute name="groups">!nkr_my_master.product_price_hidden</attribute>
+            </xpath>
+            <xpath expr="//div[@name='standard_price_uom']" position="attributes">
+                <attribute name="groups">!nkr_my_master.product_price_hidden</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_tree_inherit_sale_price_group" model="ir.ui.view">
+        <field name="name">product.template.tree.sale.price.group</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_tree_view"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='list_price']" position="before">
+                <field name="is_price_readonly_user" column_invisible="True"/>
+            </xpath>
+            <xpath expr="//field[@name='list_price']" position="attributes">
+                <attribute name="groups">!nkr_my_master.product_price_hidden</attribute>
+                <attribute name="readonly">is_price_readonly_user</attribute>
+            </xpath>
+            <xpath expr="//field[@name='standard_price']" position="attributes">
+                <attribute name="groups">!nkr_my_master.product_price_hidden</attribute>
+                <attribute name="readonly">is_price_readonly_user</attribute>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

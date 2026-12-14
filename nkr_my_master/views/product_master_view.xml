@@ -1,0 +1,111 @@
+<odoo>
+
+
+    <record id="nkr_product_group_view_tree" model="ir.ui.view">
+        <field name="name">nkr_product_group_view_tree</field>
+        <field name="model">nkr.product.group</field>
+        <field name="arch" type="xml">
+            <list string="Part Group Code" editable="bottom">
+                <field name="name"/>
+                <field name="description"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="nkr_product_group_action" model="ir.actions.act_window">
+        <field name="name">Part Group Code</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">nkr.product.group</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_nkr_product_group"
+              parent="stock.menu_stock_config_settings" action="nkr_product_group_action" sequence="30"/>
+
+        <record id="nkr_prod_posting_group_view_tree" model="ir.ui.view">
+        <field name="name">nkr_prod_posting_group_view_tree</field>
+        <field name="model">nkr.prod.posting.group</field>
+        <field name="arch" type="xml">
+            <list string="Part Group Code" editable="bottom">
+                <field name="name"/>
+                <field name="description"/>
+                <field name="auto_insert_default"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="nkr_prod_posting_group_action" model="ir.actions.act_window">
+        <field name="name">General Product Posting Group</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">nkr.prod.posting.group</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_nkr_prod_posting_group_action"
+              parent="stock.menu_stock_config_settings" action="nkr_prod_posting_group_action" sequence="30"/>
+
+            <record id="nkr_service_item_view_tree" model="ir.ui.view">
+        <field name="name">nkr_service_item_view_tree</field>
+        <field name="model">nkr.service.item</field>
+        <field name="arch" type="xml">
+            <list string="Service Item Group" editable="bottom">
+                <field name="name"/>
+                <field name="description"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="nkr_service_item_action" model="ir.actions.act_window">
+        <field name="name">Service Item Group</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">nkr.service.item</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_nkr_service_item_action"
+              parent="stock.menu_stock_config_settings" action="nkr_service_item_action" sequence="30"/>
+
+                <record id="nkr_type_item_view_tree" model="ir.ui.view">
+        <field name="name">nkr_service_type_view_tree</field>
+        <field name="model">nkr.item.type</field>
+        <field name="arch" type="xml">
+            <list string="Service Item Type" editable="bottom">
+                <field name="name"/>
+                <field name="description"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="nkr_type_item_action" model="ir.actions.act_window">
+        <field name="name">Service Item Type</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">nkr.item.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_nkr_type_item_action"
+              parent="stock.menu_stock_config_settings" action="nkr_type_item_action" sequence="30"/>
+
+
+               <record id="nkr_item_group_view_tree" model="ir.ui.view">
+        <field name="name">nkr_item_group_view_tree</field>
+        <field name="model">nkr.item.group</field>
+        <field name="arch" type="xml">
+            <list string="NKR Item Group" editable="bottom">
+                <field name="name"/>
+                <field name="description"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="nkr_item_group_action" model="ir.actions.act_window">
+        <field name="name">NKR Item Group</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">nkr.item.group</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_nkr_item_group_action"
+              parent="stock.menu_stock_config_settings" action="nkr_item_group_action" sequence="30"/>
+
+</odoo>

@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_nkr_product_group,access_nkr_product_group,model_nkr_product_group,,1,1,1,1
+access_nkr_prod_posting_group,access_nkr_prod_posting_group,model_nkr_prod_posting_group,,1,1,1,1
+access_nkr_service_item,access_nkr_service_item,model_nkr_service_item,,1,1,1,1
+access_nkr_item_group,access_nkr_item_group,model_nkr_item_group,,1,1,1,1
+access_nkr_item_type,access_nkr_item_type,model_nkr_item_type,,1,1,1,1
+access_foreign_trade,access_foreign_trade,model_foreign_trade,,1,1,1,1
+access_nkr_brand_user,nkr.brand.user,model_nkr_brand,base.group_user,1,0,0,0
+access_nkr_brand_manager,nkr.brand.manager,model_nkr_brand,base.group_system,1,1,1,1
+access_nkr_partner_region,access_nkr_partner_region,model_nkr_partner_region,,1,1,1,1
+access_nkr_partner_block,access_nkr_partner_block,model_nkr_partner_block,,1,1,1,1
+access_nkr_partner_lob,access_nkr_partner_lob,model_nkr_partner_lob,,1,1,1,1
+access_nkr_partner_type,access_nkr_partner_type,model_nkr_partner_type,,1,1,1,1
+access_nkr_partner_franchisee_code,access_nkr_partner_franchisee_code,model_nkr_partner_franchisee_code,,1,1,1,1
+access_nkr_product_model,access_nkr_product_model,model_nkr_product_model,,1,1,1,1
+access_nkr_product_onsite,access_nkr_product_onsite,model_nkr_product_onsite,,1,1,1,1

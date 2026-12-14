@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_brand_form" model="ir.ui.view">
+        <field name="name">nkr.brand.form</field>
+        <field name="model">nkr.brand</field>
+        <field name="arch" type="xml">
+            <form string="Brand">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1><field name="name" placeholder="Brand Name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="country_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_brand_tree" model="ir.ui.view">
+        <field name="name">nkr.brand.tree</field>
+        <field name="model">nkr.brand</field>
+        <field name="arch" type="xml">
+            <list string="Brands">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="country_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_brand" model="ir.actions.act_window">
+        <field name="name">Brands</field>
+        <field name="res_model">nkr.brand</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new brand
+            </p>
+        </field>
+    </record>
+
+    <menuitem 
+        id="menu_brand"
+        name="Brands"
+        action="action_brand"
+        parent="stock.menu_stock_config_settings"
+        sequence="15"
+    />
+
+</odoo>

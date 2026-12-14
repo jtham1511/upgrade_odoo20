@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="nkrmy_view_sale_order_template_form_inherit" model="ir.ui.view">
+        <field name="name">nkrmy.sale.order.template.form.inherit</field>
+        <field name="model">sale.order.template</field>
+        <field name="inherit_id" ref="sale_management.sale_order_template_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook[@name='main_book']" position="inside">
+                <page string="General Conditions" name="general_conditions" invisible="1">
+                    <field name="general_conditions" nolabel="1" readonly="1" />
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

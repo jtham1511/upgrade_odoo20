@@ -1,0 +1,46 @@
+# Copyright Alitec (<http://alitec.sg>).
+{
+    'name': 'NKR (MY) - Master',
+    'version': '18.0.0.88',
+    'category': 'Alitec - Custom',
+    'summary': '',
+    'description': """
+Customisation for  NKR
+==================================================
+    - Last updated: 01-Oct-2026
+    """,
+    'author': 'Alitec Pte Ltd',
+    'depends': ['base', 'contacts', 'stock', 'sale', 'account', 'project', 'helpdesk', 'industry_fsm_sale',
+                'account_reports', 'sale_order_type', 'project_sequence', 'l10n_gcc_invoice', 'sale_margin',
+                'stock_landed_costs'],
+    'data': [
+        'security/ir.model.access.csv',
+        'security/access_group.xml',
+        'data/aged_partner_balance.xml',
+        'data/ir_sequence.xml',
+        'views/ac_nkr_my_partner.xml',
+        'views/ac_stock_location_view.xml',
+        'views/ac_nkr_product_view.xml',
+        'views/product_master_view.xml',
+        'views/sale_order_views.xml',
+        'views/sale_order_template_view.xml',
+        'views/account_move_view.xml',
+        'views/foreign_trade_view.xml',
+        'views/product_template_view.xml',
+        'views/nkr_brand_view.xml',
+        'views/product_product_view.xml',
+        'views/project_task_view.xml',
+        'views/helpdesk_ticket_view.xml',
+        'views/ac_stocklot.xml',
+        'views/purchase_order_views.xml',
+        'views/res_company_view.xml',
+        "views/sale_report_pivot.xml",
+        "views/account_move_line_view.xml",
+        "views/sale_order_line_views.xml",
+        'views/stock_landed_cost_views.xml',
+    ],
+    'installable': True,
+    'auto_install': False,
+    'application': True,
+    'license': 'LGPL-3',
+}

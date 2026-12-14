@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+    <odoo>
+        <data>
+            <record id="product_price_view_only" model="res.groups">
+                <field name="name">Product Price View only</field>
+                <field name="category_id" ref="base.module_category_hidden"/>
+            </record>
+
+            <record id="product_price_hidden" model="res.groups">
+                <field name="name">Product Price hidden</field>
+                <field name="category_id" ref="base.module_category_hidden"/>
+            </record>
+        </data>
+    </odoo>
