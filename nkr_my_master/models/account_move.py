@@ -3,8 +3,7 @@ import base64
 from io import BytesIO
 from PIL import Image
 import xlsxwriter
-from odoo import api, models, fields, _
-from odoo.tools.misc import xlsxwriter
+from odoo import api, models, fields
 from odoo import tools
 import struct
 
@@ -42,9 +41,9 @@ class AccountMove(models.Model):
             vendor_display_name = move.partner_id.name
             if not vendor_display_name:
                 if move.invoice_source_email:
-                    vendor_display_name = _('@From: %(email)s', email=move.invoice_source_email)
+                    vendor_display_name = self.env._('@From: %(email)s', email=move.invoice_source_email)
                 else:
-                    vendor_display_name = _('#Created by: %s', move.sudo().create_uid.name or self.env.user.name)
+                    vendor_display_name = self.env._('#Created by: %s', move.sudo().create_uid.name or self.env.user.name)
             move.invoice_partner_display_name = vendor_display_name
 
     @api.depends('partner_id','partner_id.attention')
@@ -131,7 +130,8 @@ class AccountMove(models.Model):
             )
 
             if invoice.company_id.full_header_img:
-                image_bytes = base64.b64decode(invoice.company_id.full_header_img)
+                # Odoo 20 reads binary fields as BinaryValue objects (raw bytes in .content)
+                image_bytes = invoice.company_id.full_header_img.content
                 worksheet.insert_image(
                     0, 0,
                     "header.png",
@@ -1117,7 +1117,7 @@ class AccountMove(models.Model):
             attachment = self.env['ir.attachment'].create({
                 'name': f"{invoice.name}.xlsx",
                 'type': 'binary',
-                'datas': base64.b64encode(output.getvalue()),
+                'raw': output.getvalue(),
                 'mimetype': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                 'res_model': 'account.move',
                 'res_id': invoice.id,
@@ -1194,12 +1194,12 @@ class AccountPayment(models.Model):
                         self.env['ir.sequence']
                         .with_company(payment.company_id)
                         .next_by_code('nkr.vendor.payment')
-                        or _('Draft')
+                        or self.env._('Draft')
                 )
             else:
                 name = (
                         self.env['ir.sequence']
                         .with_company(payment.company_id)
                         .next_by_code('nkr.customer.payment')
-                        or _('Draft'))
+                        or self.env._('Draft'))
             payment.name = name

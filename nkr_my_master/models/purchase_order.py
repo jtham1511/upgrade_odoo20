@@ -1,4 +1,4 @@
-from odoo import models, fields, api, _
+from odoo import models, fields, api
 from odoo.exceptions import ValidationError
 
 
@@ -15,7 +15,7 @@ class NkrPurchaseOrder(models.Model):
 
     def _prepare_invoice(self):
         invoice_vals = super()._prepare_invoice()
-        invoice_vals['purchase_order_type_id'] = self.order_type.id
+        invoice_vals['purchase_order_type_id'] = self.order_type_id.id
         return invoice_vals
 
 

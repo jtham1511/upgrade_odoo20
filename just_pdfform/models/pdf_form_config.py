@@ -2,6 +2,7 @@
 
 from odoo import models, fields, api
 from odoo.exceptions import ValidationError
+from markupsafe import escape
 
 class PdfFormConfig(models.Model):
     _name = 'pdf.form.config'
@@ -36,7 +37,7 @@ class PdfFormConfig(models.Model):
                 attachment = self.env['ir.attachment'].create({
                     'name': vals.get('pdf_filename', 'PDF Template'),
                     'type': 'binary',
-                    'datas': vals['pdf_file'],
+                    'raw': vals['pdf_file'],
                     'res_model': self._name,
                     'mimetype': 'application/pdf',
                 })
@@ -59,7 +60,7 @@ class PdfFormConfig(models.Model):
                 attachment = self.env['ir.attachment'].create({
                     'name': vals.get('pdf_filename', record.pdf_filename or 'PDF Template'),
                     'type': 'binary',
-                    'datas': vals['pdf_file'],
+                    'raw': vals['pdf_file'],
                     'res_model': self._name,
                     'res_id': record.id,
                     'mimetype': 'application/pdf',
@@ -79,21 +80,23 @@ class PdfFormConfig(models.Model):
         
         return result
     
+    def _get_pdf_view_arch(self):
+        """Initial arch of the PDF form view: the template only, no field yet"""
+        self.ensure_one()
+        return f'''<pdfForm>
+    <pdfTemplate pdfid="{self.pdf_template_id}">{escape(self.pdf_filename or '')}</pdfTemplate>
+    <!-- Add your fields here by clicking 'Edit PDF Form' button -->
+</pdfForm>'''
+
     def _create_pdf_view(self):
         """Create PDF form view"""
         self.ensure_one()
-        
-        view_arch = f'''<?xml version="1.0" encoding="utf-8"?>
-<pdfForm>
-    <pdfTemplate pdfid="{self.pdf_template_id}">{self.pdf_filename}</pdfTemplate>
-    <!-- Add your fields here by clicking 'Edit PDF Form' button -->
-</pdfForm>'''
         
         view = self.env['ir.ui.view'].create({
             'name': self.name or self.pdf_filename,
             'model': self.model_id.model,
             'type': 'pdfForm',
-            'arch': view_arch,
+            'arch': self._get_pdf_view_arch(),
         })
         
         self.view_id = view.id
@@ -102,14 +105,8 @@ class PdfFormConfig(models.Model):
         """Update existing PDF form view with new template ID"""
         self.ensure_one()
         if self.view_id:
-            view_arch = f'''<?xml version="1.0" encoding="utf-8"?>
-<pdfForm>
-    <pdfTemplate pdfid="{self.pdf_template_id}">{self.pdf_filename}</pdfTemplate>
-    <!-- Add your fields here by clicking 'Edit PDF Form' button -->
-</pdfForm>'''
-            
             self.view_id.write({
-                'arch': view_arch,
+                'arch': self._get_pdf_view_arch(),
                 'model': self.model_id.model,
             })
     

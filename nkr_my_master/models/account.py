@@ -1,5 +1,5 @@
-from odoo import api, fields, models, _
-from odoo import models, fields, _
+from odoo import api, fields, models
+from odoo import models, fields
 from odoo.tools import SQL
 from odoo.tools.misc import format_date
 from dateutil.relativedelta import relativedelta

@@ -61,7 +61,7 @@
      <record id="sale_margin_sale_order_line_form_inherits" model="ir.ui.view">
         <field name="name">nkr.sale.order.margin.inherits.form</field>
         <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale_margin.sale_margin_sale_order_line_form"/>
+        <field name="inherit_id" ref="sale_margin.sale_margin_sale_order"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='order_line']/list//field[@name='margin_percent']" position="before">
                 <field name="is_price_readonly_user" column_invisible="True"/>

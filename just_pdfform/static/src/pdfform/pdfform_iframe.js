@@ -7,7 +7,6 @@ import { normalizePosition, startResize } from "./utils";
 import { FieldsCustomPopover } from "./Fields_custom_popover";
 import { PDFIframe } from "./PDF_iframe";
 import { EditablePDFIframeMixin } from "./editable_pdf_iframe_mixin";
-import { Deferred } from "@web/core/utils/concurrency";
 import { isMobileOS } from "@web/core/browser/feature_detection";
 
 export class PdfFormIframe extends EditablePDFIframeMixin(PDFIframe) {
@@ -255,7 +254,7 @@ export class PdfFormIframe extends EditablePDFIframeMixin(PDFIframe) {
     }
 
     insertRotatePDFButton() {
-        const printButton = this.root.querySelector("#print");
+        const printButton = this.root.querySelector("#printButton, #print");
         const button = this.root.createElement("button");
         button.setAttribute("id", "pageRotateCw");
         button.className = "toolbarButton o_sign_rotate rotateCw";

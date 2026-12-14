@@ -2,9 +2,8 @@
 
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
-import { Component, onMounted, usePlugin, useRef, useState, xml } from "@odoo/owl";
+import { Component, onMounted, proxy, signal, usePlugin, useProps, xml } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
-import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
 
 /**
  * 批量 PDF 打印客户端动作
@@ -26,7 +25,7 @@ class BatchPDFPrintAction extends Component {
                 <div class="card-body">
                     <div class="text-center mb-4">
                         <h2 class="display-4 text-primary">
-                            <span t-esc="this.state.processedCount"/> / <span t-esc="this.state.totalCount"/>
+                            <span t-out="this.state.processedCount"/> / <span t-out="this.state.totalCount"/>
                         </h2>
                         <p class="text-muted">已处理记录</p>
                     </div>
@@ -38,12 +37,12 @@ class BatchPDFPrintAction extends Component {
                              t-att-aria-valuenow="this.state.progress"
                              aria-valuemin="0" 
                              aria-valuemax="100">
-                            <span class="fw-bold" t-esc="this.state.progress + '%'"/>
+                            <span class="fw-bold" t-out="this.state.progress + '%'"/>
                         </div>
                     </div>
                     
                     <div class="alert" t-att-class="this.state.status === 'error' ? 'alert-danger' : this.state.status === 'success' ? 'alert-success' : 'alert-info'" role="alert">
-                        <strong t-esc="this.state.message"/>
+                        <strong t-out="this.state.message"/>
                     </div>
                     
                     <div t-if="this.state.status === 'printing'" class="text-center">
@@ -62,20 +61,22 @@ class BatchPDFPrintAction extends Component {
             </div>
             
             <!-- 隐藏的 iframe 用于渲染 -->
-            <iframe t-custom-ref="pdfIframe" 
+            <iframe t-ref="this.iframeRef" 
                     style="position: fixed; top: -9999px; left: -9999px; width: 1200px; height: 800px; border: none;"
                     t-att-src="this.pdfViewerURL"/>
         </div>
     `;
     
+    props = useProps();
+    iframeRef = signal(null);
+
     setup() {
         this.orm = useService("orm");
         this.notification = usePlugin(NotificationPlugin);
-        this.action = usePlugin(ActionManagerPlugin);
+        this.action = useService("action");
         
-        this.iframeRef = useRef("pdfIframe");
         
-        this.state = useState({
+        this.state = proxy({
             processedCount: 0,
             totalCount: this.props.action.params.record_ids.length,
             progress: 0,
@@ -133,7 +134,7 @@ class BatchPDFPrintAction extends Component {
     
     waitForIframeLoad() {
         return new Promise((resolve, reject) => {
-            const iframe = this.iframeRef.el;
+            const iframe = this.iframeRef();
             
             const timeout = setTimeout(() => {
                 reject(new Error('iframe 加载超时'));
@@ -167,7 +168,7 @@ class BatchPDFPrintAction extends Component {
     }
     
     async waitForPDFViewerReady() {
-        const iframe = this.iframeRef.el;
+        const iframe = this.iframeRef();
         let attempts = 0;
         const maxAttempts = 100; // 10秒
         
@@ -192,7 +193,7 @@ class BatchPDFPrintAction extends Component {
     }
     
     async renderAllRecords() {
-        const iframe = this.iframeRef.el;
+        const iframe = this.iframeRef();
         const doc = iframe.contentDocument;
         const viewer = doc.querySelector('#viewer');
         
@@ -313,7 +314,7 @@ class BatchPDFPrintAction extends Component {
     }
     
     async executePrint() {
-        const iframe = this.iframeRef.el;
+        const iframe = this.iframeRef();
         const doc = iframe.contentDocument;
         const PDFViewerApp = iframe.contentWindow.PDFViewerApplication;
         

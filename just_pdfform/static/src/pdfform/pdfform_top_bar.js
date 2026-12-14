@@ -3,25 +3,24 @@
 import { _t } from "@web/core/l10n/translation";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { useService } from "@web/core/utils/hooks";
-import { Component, proxy, usePlugin } from "@odoo/owl";
+import { Component, proxy, signal, t, usePlugin, useProps } from "@odoo/owl";
 import { getDataURLFromFile } from "@web/core/utils/urls";
 import { checkFileSize } from "@web/core/utils/files";
-import { useRef } from "@web/owl2/utils";
-import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
 
 export class PdfFormTemplateTopBar extends Component {
     static template = "pdfForm.TemplateTopBar";
-    static props = {
-        PdfFormTemplate: Object,
-        onTemplateNameChange: Function,
-    };
+    props = useProps({
+        PdfFormTemplate: t.object(),
+        onTemplateNameChange: t.function(),
+    });
+
+    displayNameInput = signal(null);
+    fileInputRef = signal(null);
 
     setup() {
-        this.displayNameInput = useRef("display-name");
-        this.action = usePlugin(ActionManagerPlugin);
+        this.action = useService("action");
         this.notification = usePlugin(NotificationPlugin);
         this.orm = useService("orm");
-        this.fileInputRef = useRef("fileInput");
         this.http = useService("http");
         this.state = proxy({
             isUploading: false,
@@ -30,7 +29,7 @@ export class PdfFormTemplateTopBar extends Component {
     }
 
     changeInputSize() {
-        const el = this.displayNameInput.el;
+        const el = this.displayNameInput();
         if (el) {
             el.size = el.value.length + 1;
         }
@@ -41,7 +40,7 @@ export class PdfFormTemplateTopBar extends Component {
     }
 
     async onFileUploaded(data) {
-        this.fileInputRef.el.click();
+        this.fileInputRef().click();
         //const { id: attachmentId } = await this.attachmentUploader.uploadData(data);
     }
 
@@ -103,14 +102,14 @@ export class PdfFormTemplateTopBar extends Component {
     }
 
     editDisplayName() {
-        this.fileInputRef.el.click();
-        // this.displayNameInput.el.focus();
-        // this.displayNameInput.el.select();
+        this.fileInputRef().click();
+        // this.displayNameInput().focus();
+        // this.displayNameInput().select();
     }
 
     onKeyDown(e) {
         if (e.key === "Enter") {
-            this.displayNameInput.el.blur();
+            this.displayNameInput().blur();
         }
     }
 

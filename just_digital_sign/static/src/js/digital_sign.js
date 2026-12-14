@@ -5,33 +5,47 @@ import { registry } from "@web/core/registry";
 import { SignatureDialog } from "@web/core/signature/signature_dialog";
 import { useService } from "@web/core/utils/hooks";
 import { imageUrl } from "@web/core/utils/urls";
-import { isBinarySize } from "@web/core/utils/binary";
-import { fileTypeMagicWordMap, imageCacheKey } from "@web/views/fields/image/image_field";
+import { fileTypeMagicWordMap } from "@web/views/fields/image/image_field";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
-import { NameAndSignature } from "@web/core/signature/name_and_signature";
-import { Component, proxy, onMounted } from "@odoo/owl";
+import { Component, proxy, onMounted, t, useProps } from "@odoo/owl";
 import { user } from "@web/core/user";
 
 const placeholder = "/web/static/img/placeholder.png";
 
+/**
+ * Odoo 20: binary values in record.data are objects ({ content, checksum, ... })
+ * or false. Older formats (a base64 string or a "123 bytes" size string) are
+ * still accepted so the widget keeps working on any binary-like field.
+ */
+function getBinaryContent(value) {
+    if (!value) {
+        return null;
+    }
+    if (typeof value === "object") {
+        return value.content || null;
+    }
+    // A size string ("12.3 Kb") means the content lives on the server.
+    return /^\d+(\.\d*)? \w+$/.test(value) ? null : value;
+}
+
 export class DigitalSignField extends Component {
     static template = "web.digitalSignField";
-    static props = {
+    props = useProps({
         ...standardFieldProps,
-        defaultFont: { type: String },
-        fullName: { type: String, optional: true },
-        signatureField: { type: String, optional: true },
-        height: { type: Number, optional: true },
-        width: { type: Number, optional: true },
-        signState: { type: String, optional: true },
-        signStateValue: { type: String, optional: true },
-
-    };
+        defaultFont: t.string(),
+        fullName: t.string().optional(),
+        signatureField: t.string().optional(),
+        height: t.number().optional(),
+        width: t.number().optional(),
+        signState: t.string().optional(),
+        signStateValue: t.string().optional(),
+    });
 
     setup() {
         this.displaySignatureRatio = 1;
 
         this.dialogService = useService("dialog");
+        this.orm = useService("orm");
         this.state = proxy({
             isValid: true,
             showImage: false,
@@ -43,28 +57,45 @@ export class DigitalSignField extends Component {
         this.signName = signName;
 
         onMounted(() => {
-			if (this.value && isBinarySize(this.value)) this.state.showImage = true;
-            if (this.props.signState != undefined && this.props.record.data[this.props.signState] != false) this.state.showImage = true;
+            if (this.value) {
+                this.state.showImage = true;
+            }
+            if (this.props.signState !== undefined && this.props.record.data[this.props.signState]) {
+                this.state.showImage = true;
+            }
         });
     }
 
+    get showImage() {
+        if (!this.state.isValid) {
+            return false;
+        }
+        const { signState, record } = this.props;
+        return Boolean(
+            this.state.showImage ||
+            this.value ||
+            (signState !== undefined && record.data[signState])
+        );
+    }
+
     get rawCacheKey() {
-        return this.props.record.data.write_date;
+        return this.value?.checksum || this.props.record.data.write_date;
     }
 
     get getUrl() {
         const { fullName, name } = this.props;
-        if (fullName || (this.value && isBinarySize(this.value))) {
-            this.state.showImage = true;
-            return imageUrl(this.resModel, this.resId, this.props.signatureField || name, { unique: this.rawCacheKey });
-        } else {
-            // Use magic-word technique for detecting image type
-            const magic = fileTypeMagicWordMap[this.value[0]] || "png";
-            this.state.showImage = true;
-            return `data:image/${magic};base64,${this.props.record.data[this.props.name]}`;
+        const content = getBinaryContent(this.value);
+        if (fullName || !content) {
+            if (!this.resId) {
+                return placeholder;
+            }
+            return imageUrl(this.resModel, this.resId, this.props.signatureField || name, {
+                unique: this.rawCacheKey,
+            });
         }
-        this.state.showImage = false;
-        return placeholder;
+        // Use magic-word technique for detecting image type
+        const magic = fileTypeMagicWordMap[content[0]] || "png";
+        return `data:image/${magic};base64,${content}`;
     }
 
     get sizeStyle() {
@@ -103,8 +134,8 @@ export class DigitalSignField extends Component {
             const fullNameData = record.data[fullName];
             if (record.fields[fullName].type === "many2one") {
                 // If m2o is empty, it will have falsy value in recordData
-                signName = fullNameData && fullNameData[1];
-                resUserId = fullNameData[0]
+                signName = fullNameData && fullNameData.display_name;
+                resUserId = fullNameData && fullNameData.id;
             } else {
                 //signName = fullNameData;
                 signName = user.name;
@@ -158,24 +189,25 @@ export class DigitalSignField extends Component {
      */
     async uploadSignature({ signatureImage }) {
         const file = signatureImage.split(",")[1];
-        var {name, signatureField} = this.props;
-    
-        if (signatureField) name = signatureField;
-        var writeOp = 'write';
-        if (this.resModel == 'res.users') writeOp = 'writeSign';
-        await this.env.services.orm.call(this.resModel, writeOp, [[this.resId], {
+        let { name, signatureField } = this.props;
+
+        if (signatureField) {
+            name = signatureField;
+        }
+        const writeOp = this.resModel === "res.users" ? "writeSign" : "write";
+        await this.orm.call(this.resModel, writeOp, [[this.resId], {
             [name]: file,
         }]);
 
         await this.props.record.load();
         this.state.showImage = true;
-        if (this.props.signState != undefined) {
-            if (this.props.signStateValue == "default") this.props.signStateValue = this.signName;
-            var sign_state = { [this.props.signState]: this.props.signStateValue };
-            this.props.record.data[this.props.signState] = this.props.signStateValue;
-            this.props.record.update({ [this.props.signState]: this.props.signStateValue });
-        }            
-        // this.props.model.notify();
+        if (this.props.signState !== undefined) {
+            let signStateValue = this.props.signStateValue;
+            if (signStateValue === "default") {
+                signStateValue = this.signName;
+            }
+            await this.props.record.update({ [this.props.signState]: signStateValue });
+        }
     }
 }
 

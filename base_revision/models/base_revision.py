@@ -44,7 +44,7 @@ class BaseRevision(models.AbstractModel):
 
     @api.depends("old_revision_ids")
     def _compute_revision_count(self):
-        res = self.with_context(active_test=False)._read_group(
+        res = self.with_context(active_test=False).sudo()._read_group(
             domain=[("current_revision_id", "in", self.ids)],
             groupby=["current_revision_id"],
             aggregates=["__count"],
@@ -62,11 +62,12 @@ class BaseRevision(models.AbstractModel):
         default = default or {}
         if "unrevisioned_name" not in default:
             default["unrevisioned_name"] = False
-        rec = super().copy(default=default)
-        if not rec.unrevisioned_name:
-            name_field = self.env.context.get("revision_name_field", "name")
-            rec.write({"unrevisioned_name": rec[name_field]})
-        return rec
+        revision_records = super().copy(default=default)
+        name_field = self.env.context.get("revision_name_field", "name")
+        for rec in revision_records:
+            if not rec.unrevisioned_name:
+                rec.write({"unrevisioned_name": rec[name_field]})
+        return revision_records
 
     def _get_new_rev_data(self, new_rev_number):
         self.ensure_one()

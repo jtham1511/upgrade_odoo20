@@ -100,7 +100,7 @@
         <field name="inherit_id" ref="sale_order_type.sot_invoice_form"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='sale_type_id']" position="attributes">
-                <attributes name="string">Order Type</attributes>
+                <attribute name="string">Order Type</attribute>
             </xpath>
             <xpath expr="//field[@name='sale_type_id']" position="after">
                 <field name="purchase_order_type_id" invisible="move_type not in ['in_invoice', 'in_refund']"

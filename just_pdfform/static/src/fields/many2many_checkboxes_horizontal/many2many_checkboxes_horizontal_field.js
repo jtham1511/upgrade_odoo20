@@ -1,30 +1,32 @@
 /** @odoo-module **/
 
-import { Component, onWillUnmount, onMounted } from "@odoo/owl";
+import { Component, onMounted, onWillUnmount, signal, t, useProps } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useBus } from "@web/core/utils/hooks";
 import { debounce } from "@web/core/utils/timing";
 import { getFieldDomain } from "@web/model/relational_model/utils";
-import { useRef } from "@web/owl2/utils";
 import { useSpecialData } from "@web/views/fields/relational_utils";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 
 export class Many2ManyCheckboxesHorizontalField extends Component {
     static template = "just_pdfform.Many2ManyCheckboxesHorizontalField";
-    static props = {
+    props = useProps({
         ...standardFieldProps,
-        domain: { type: [Array, Function], optional: true },
-        context: { type: Object, optional: true },
-    };
+        domain: t.or([t.array(), t.function()]).optional(),
+        context: t.object().optional(),
+    });
+    containerRef = signal(null);
 
     setup() {
-        this.containerRef = useRef("container");
         this.specialData = useSpecialData((orm, props) => {
             const { relation } = props.record.fields[props.name];
             const domain = getFieldDomain(props.record, props.name, props.domain);
-            return orm.call(relation, "name_search", ["", domain], {
+            return orm.call(relation, "web_name_search", [], {
+                name: "",
+                domain,
                 context: this.props.context || {},
+                specification: { display_name: {} },
             });
         });
         // these two sets track pending changes in the relation, and allow us to
@@ -43,8 +45,8 @@ export class Many2ManyCheckboxesHorizontalField extends Component {
     }
     
     applyAlignment() {
-        if (!this.containerRef.el) return;
-        const container = this.containerRef.el;
+        const container = this.containerRef();
+        if (!container) return;
         const parent = container.parentElement;
         if (!parent) return;
         
@@ -74,7 +76,7 @@ export class Many2ManyCheckboxesHorizontalField extends Component {
     }
 
     isSelected(item) {
-        return this.props.record.data[this.props.name].currentIds.includes(item[0]);
+        return this.props.record.data[this.props.name].currentIds.includes(item.id);
     }
 
     commitChanges() {

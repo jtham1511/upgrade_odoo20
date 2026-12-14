@@ -1,13 +1,15 @@
 /** @odoo-module **/
 
 import { _t } from "@web/core/l10n/translation";
-import { Component, proxy } from "@odoo/owl";
+import { Component, proxy, useProps } from "@odoo/owl";
 import { sortBy } from "@web/core/utils/arrays";
 import { registry } from "@web/core/registry";
 import { normalizePosition, startResize } from "./utils";
 
 export class FieldsCustomPopover extends Component {
     static template = "pdfForm.fieldCustomPopover";
+
+    props = useProps();
 
     setup() {
         this.alignmentOptions = [

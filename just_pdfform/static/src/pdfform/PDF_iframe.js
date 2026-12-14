@@ -7,7 +7,6 @@ import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { normalizePosition, pinchService, isVisible } from "./utils";
 import { Field } from "@web/views/fields/field";
 import { parseXML, createTextNode } from "@web/core/utils/xml";
-import { Component, onWillDestroy, xml } from "@odoo/owl";
 
 export class PDFIframe {
   /**
@@ -93,6 +92,7 @@ export class PDFIframe {
       "#viewBookmark",
       // "#print",
       "#download",
+      "#downloadButton",
       "#secondaryOpenFile",
       "#secondaryPresentationMode",
       "#secondaryViewBookmark",
@@ -100,14 +100,16 @@ export class PDFIframe {
       "#secondaryDownload",
     ];
     if (this.props.defView) {
-      selectors.push("#presentationMode", "#print");
+      selectors.push("#presentationMode", "#presentationModeButton", "#print", "#printButton");
     }
     const elements = this.root.querySelectorAll(selectors.join(", "));
     elements.forEach((element) => {
       element.style.display = "none";
     });
-    this.root.querySelector("#lastPage").nextElementSibling.style.display =
-      "none";
+    const lastPageSeparator = this.root.querySelector("#lastPage")?.nextElementSibling;
+    if (lastPageSeparator) {
+      lastPageSeparator.style.display = "none";
+    }
     // prevent password from being autocompleted in search input
     this.root.querySelector("#findInput").value = "";
     this.root.querySelector("#findInput").setAttribute("autocomplete", "off");
@@ -154,10 +156,9 @@ export class PDFIframe {
         })
       );
     } else {
-      const app = renderToString.app;
-      app.env = field.env;
-      const ctx = app.makeNode(Field, field.props);
-      await app.mountNode(ctx, pageContainer);
+      const root = this.mountComponent(Field, field.props, pageContainer);
+      this.cleanupFns.push(() => root.destroy());
+      await root.promise;
     }
     var fieldElement = pageContainer.lastChild;
     if (field.props.invisible && !this.props.defView) {
@@ -181,9 +182,9 @@ export class PDFIframe {
     const pinchTarget = this.root.querySelector("#viewerContainer #viewer");
     const pinchServiceCleanup = pinchService(pinchTarget, {
       decreaseDistanceHandler: () =>
-        this.root.querySelector("button#zoomIn").click(),
+        this.getZoomButton("in")?.click(),
       increaseDistanceHandler: () =>
-        this.root.querySelector("button#zoomOut").click(),
+        this.getZoomButton("out")?.click(),
     });
     this.cleanupFns.push(pinchServiceCleanup);
   }
@@ -258,19 +259,28 @@ export class PDFIframe {
     button.setAttribute("disabled", "");
     const result = await this.props.rotatePDF();
     if (result) {
-      this.root.querySelector("#pageRotateCw").click();
+      this.root.querySelector("#pageRotateCw")?.click();
       button.removeAttribute("disabled");
       this.refreshpdfFields();
     }
   }
 
+  /**
+   * PDF.js renamed its zoom buttons (zoomIn -> zoomInButton in PDF.js 5)
+   * @param {"in"|"out"} direction
+   */
+  getZoomButton(direction) {
+    const name = direction === "in" ? "zoomIn" : "zoomOut";
+    return this.root.querySelector(`button#${name}Button, button#${name}`);
+  }
+
   setInitialZoom() {
-    let button = this.root.querySelector("button#zoomIn");
-    if (!this.env.isSmall) {
-      button = this.root.querySelector("button#zoomOut");
-      button.click();
+    let button = this.getZoomButton("in");
+    if (!this.env.services.ui.isSmall) {
+      button = this.getZoomButton("out");
+      button?.click();
     }
-    button.click();
+    button?.click();
   }
 
   postRender() {
@@ -315,8 +325,7 @@ export class PDFIframe {
     };
 
     fieldprops.readonly = false;
-    var newField = new Field(fieldprops, this.env, this);
-    return { data: newField, el: null };
+    return { data: { props: fieldprops, field: fieldInfo.field }, el: null };
   }
 
   /**

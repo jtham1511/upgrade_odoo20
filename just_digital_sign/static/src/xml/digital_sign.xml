@@ -2,7 +2,7 @@
 <templates xml:space="preserve">
 
     <t t-name="web.digitalSignField">
-        <t t-if="this.state.showImage">
+        <t t-if="this.showImage">
             <img class="o_signature img img-fluid"
                 alt="Binary file"
                 t-att-src="this.getUrl"

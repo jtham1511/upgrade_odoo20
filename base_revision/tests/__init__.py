@@ -2,3 +2,4 @@
 from . import test_base_revision
 
 # from . import common
+from . import test_views

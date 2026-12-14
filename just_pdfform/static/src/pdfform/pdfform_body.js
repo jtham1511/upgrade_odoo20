@@ -5,32 +5,34 @@ import { NotificationPlugin } from "@web/core/notifications/notification_plugin"
 import { useService } from "@web/core/utils/hooks";
 import { PdfFormIframe } from "./pdfform_iframe";
 import { PdfFormTemplateTopBar } from "./pdfform_top_bar";
-import { Component, onWillUnmount, usePlugin } from "@odoo/owl";
+import { Component, onWillUnmount, signal, t, usePlugin, useProps } from "@odoo/owl";
 import { buildPDFViewerURL } from "./utils";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
-import { renderToString } from "@web/core/utils/render";
-import { useLayoutEffect, useRef } from "@web/owl2/utils";
+import { useLayoutEffect } from "@web/owl2/utils";
 
 export class PdfFormTemplateBody extends Component {
     static template = "pdfForm.TemplateBody";
     static components = {
         PdfFormTemplateTopBar,
     };
-    static props = {
-        PdfFormTemplate: Object,
-        fields: Object,
-        pdfFields: Object,
-        attachmentLocation: String,
-        childEnv: Object,
-    };
+    props = useProps({
+        PdfFormTemplate: t.object(),
+        fields: t.object(),
+        pdfFields: t.or([t.array(), t.object()]),
+        attachmentLocation: t.string().optional(),
+        childEnv: t.object(),
+        goBackToKanban: t.function().optional(),
+    });
+
+    PDFIframe = signal(null);
 
     setup() {
         this.orm = useService("orm");
         this.notification = usePlugin(NotificationPlugin);
         this.popover = useService("popover");
         this.dialog = useService("dialog");
-        this.PDFIframe = useRef("PDFIframe");
-        this.PDFViewerURL = buildPDFViewerURL(this.props.attachmentLocation, this.env.isSmall);
+        this.ui = useService("ui");
+        this.PDFViewerURL = buildPDFViewerURL(this.props.attachmentLocation, this.ui.isSmall);
         this.defView = this.props.PdfFormTemplate.editor_view;
         useLayoutEffect(
             () => {
@@ -48,18 +50,19 @@ export class PdfFormTemplateBody extends Component {
     }
 
     waitForPDF() {
-        this.PDFIframe.el.onload = () => setTimeout(() => this.doPDFPostLoad(), 1);
+        this.PDFIframe().onload = () => setTimeout(() => this.doPDFPostLoad(), 1);
     }
 
     doPDFPostLoad() {
         this.preventDroppingImagesOnViewerContainer();
         this.iframe = new PdfFormIframe(
-            this.PDFIframe.el.contentDocument,
+            this.PDFIframe().contentDocument,
             this.props.childEnv.env,
             {
                 orm: this.orm,
                 popover: this.popover,
                 dialog: this.dialog,
+                mountComponent: this.props.childEnv.mountComponent,
             },
             {
                 fields: this.props.fields,
@@ -80,7 +83,7 @@ export class PdfFormTemplateBody extends Component {
      * Ref: https://stackoverflow.com/a/68939139
      */
     preventDroppingImagesOnViewerContainer() {
-        const viewerContainer = this.PDFIframe.el.contentDocument.querySelector("#viewerContainer");
+        const viewerContainer = this.PDFIframe().contentDocument.querySelector("#viewerContainer");
         viewerContainer.addEventListener(
             "drop",
             (e) => {
@@ -97,26 +100,23 @@ export class PdfFormTemplateBody extends Component {
         const value = e.target.value;
         if (value != "") {
             this.props.PdfFormTemplate.name = value;
-            this.saveTemplate(this.props.PdfFormTemplate);
+            this.saveTemplate();
         }
     }
 
-    async saveTemplate(newTemplateName) {
+    async saveTemplate() {
         if (this.defView) {
-            if (newTemplateName) {
-                this.props.PdfFormTemplate = newTemplateName;
-            }
             const updatedPdfFields = this.prepareTemplateData();
             var pdfFormReadonly = "";
             for (const key in this.props.PdfFormTemplate.activeActions) {
                 if (this.props.PdfFormTemplate.activeActions[key] === false) pdfFormReadonly += key+'="0" ';
             };
             var pdfFormdef = '<pdfForm ' + pdfFormReadonly + '>\n\t<pdfTemplate pdfid="'+ this.props.PdfFormTemplate.id +'">'+ this.props.PdfFormTemplate.name +'</pdfTemplate>\n';
-            $.map(updatedPdfFields, function (field) {
-                pdfFormdef +="\t" + field +"\n";
-            });
+            for (const field of updatedPdfFields) {
+                pdfFormdef += "\t" + field + "\n";
+            }
             pdfFormdef += "</pdfForm>";
-            const newId2ItemIdMap = await this.orm.call("ir.ui.view", "write", [[this.props.PdfFormTemplate.viewId], { arch: pdfFormdef }]);
+            await this.orm.call("ir.ui.view", "write", [[this.props.PdfFormTemplate.viewId], { arch: pdfFormdef }]);
 
             //this.notification.add(_t("Saved"), { type: "success" });
         }
@@ -169,7 +169,7 @@ export class PdfFormTemplateBody extends Component {
     showBlockedTemplateDialog() {
         this.dialog.add(AlertDialog, {
             confirm: () => {
-                this.props.goBackToKanban();
+                this.props.goBackToKanban?.();
             },
             body: _t("Somebody is already filling a document which uses this template"),
         });

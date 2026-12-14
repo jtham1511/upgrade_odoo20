@@ -1,100 +1,126 @@
 /** @odoo-module **/
 
 import { _t } from "@web/core/l10n/translation";
-import { Component, onMounted, onWillStart, onWillUnmount, useEffect, usePlugin, useRef, useState } from "@odoo/owl";
+import { onWillStart, t, usePlugin, useProps, useScope } from "@odoo/owl";
 import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { onWillRender } from "@web/owl2/utils";
-import { standardViewProps } from "@web/views/standard_view_props";
 import { PdfFormTemplateBody } from "./pdfform_body";
 import { SearchBar } from "@web/search/search_bar/search_bar";
-import { useSearchBarToggler } from "@web/search/search_bar/search_bar_toggler";
 import { CogMenu } from "@web/search/cog_menu/cog_menu";
 import { Layout } from "@web/search/layout";
-import { Field } from "@web/views/fields/field";
-import { FormController } from "@web/views/form/form_controller";
+import { FormController, formControllerProps } from "@web/views/form/form_controller";
 import { FormStatusIndicator } from "@web/views/form/form_status_indicator/form_status_indicator";
 import { evaluateExpr, evaluateBooleanExpr } from "@web/core/py_js/py";
 
 export class PdfFormController extends FormController {
-    static template = 'pdfForm.Template';
+    static template = "pdfForm.Template";
     static components = {
-        PdfFormTemplateBody, Layout, SearchBar, CogMenu, FormStatusIndicator,
+        PdfFormTemplateBody,
+        Layout,
+        SearchBar,
+        CogMenu,
+        FormStatusIndicator,
     };
 
+    props = useProps({
+        ...formControllerProps,
+        modelParams: t.object(),
+    });
+
     setup() {
-        this.props.resId = this.props.context.active_model === "ir.ui.view" ? false : this.props.context.active_id;
         super.setup();
-		this.props.className = 'o_diagram_plus_view h-100';
         const params = this.props.modelParams;
         this.pdfTemplate = params.pdfTemplate;
-        this.pdfTemplate.editor_view = false;
+        this.pdfTemplate.editor_view = this.props.context.active_model === "ir.ui.view";
         this.pdfTemplate.xmlDoc = this.archInfo.xmlDoc;
         this.fields = params.fields;
+        this.templateExpr = this.pdfTemplate.activeActions.template || "1";
         this.notification = usePlugin(NotificationPlugin);
+        if (this.pdfTemplate.editor_view) {
+            this.canCreate = false;
+            this.canEdit = false;
+        }
 
-        onWillRender(async () => {
-            var self = this;
-            const record = this.model.root;
-            this.props.record = record;
-            var env = self.extendEnv(self.env, {model:self.model});
-            this.pdfTemplate.activeActions.template = evaluateBooleanExpr(this.pdfTemplate.activeActions.template || '1', record.evalContextWithVirtualIds);
-            this.childEnv = {env:env, models:this.props.relatedModels, resModel:this.props.resModel};
-            this.pdfFields = $.map(this.props.archInfo.fieldNodes,
-                function (conn,key) {    
-                    conn.position = evaluateExpr(conn.attrs.position || "{}");            
-                    const fieldprops = {
-                        id: key,
-                        name: conn.name,
-                        record: record,
-                        field: conn.field,
-                        fieldInfo: conn,
-                    };
+        // Components rendered inside the PDF.js iframe are mounted as sub-roots
+        // of this component, so that they share its environment (model, services).
+        const scope = useScope();
+        this.mountComponent = (Comp, props, target) => {
+            const root = scope.app.createRoot(Comp, {
+                props,
+                pluginManager: scope.pluginManager,
+            });
+            root.mount(target);
+            return root;
+        };
+        this.childEnv = {
+            env: this.env,
+            models: this.props.relatedModels,
+            resModel: this.props.resModel,
+            mountComponent: this.mountComponent,
+        };
 
-                    conn.readonly = evaluateBooleanExpr(conn.readonly || '0', record.evalContextWithVirtualIds);
-                    fieldprops.readonly = !params.pdfTemplate.activeActions.edit || conn.readonly || (self.props.record && !self.props.record.isInEdition) || false;              
-                    fieldprops.invisible = evaluateBooleanExpr(conn.attrs.invisible || '0', record.evalContextWithVirtualIds);
-                    fieldprops.required = evaluateBooleanExpr(conn.attrs.required || '0', record.evalContextWithVirtualIds);
-
-                    if (fieldprops.readonly) {
-                        fieldprops.fieldInfo.options.no_open = true;
-                    }
-
-                    var newField = new Field(fieldprops, env, self);
-                    newField.field = conn.field;
-                    return newField;
-                }
-            );
-
-            if (self.props.context.active_model === "ir.ui.view") {
-                self.pdfTemplate.editor_view = true;
-                self.canCreate = false;
-                self.canEdit = false   ;
-                self.beforeVisibilityChange = function() {};
-            }
-            
-            return Promise.all([this.fetchTemplateData()]);
-        });
-    }
-
-    extendEnv(currentEnv, extension) {
-        const env = Object.create(currentEnv);
-        const descrs = Object.getOwnPropertyDescriptors(extension);
-        return Object.freeze(Object.defineProperties(env, descrs));
-    }
-
-    async fetchTemplateData() {
-        if (this.pdfTemplate.id == undefined) {
+        if (this.pdfTemplate.id === undefined) {
             this.notification.add(_t("The template doesn't exist anymore."), {
                 title: _t("Warning"),
                 type: "warning",
             });
+        } else {
+            this.attachmentLocation = `/web/content/${this.pdfTemplate.id}`;
+            onWillStart(() => this.fetchAttachment());
+        }
+
+        onWillRender(() => this.computePdfFields());
+    }
+
+    /**
+     * The record shown is the one the action was opened from (active_id); in the
+     * template editor (opened from ir.ui.view) a new record is used as a canvas.
+     */
+    get modelParams() {
+        const params = super.modelParams;
+        const { context } = this.props;
+        const resId =
+            context.active_model === "ir.ui.view"
+                ? false
+                : context.active_id || this.props.resId || false;
+        params.config.resId = resId;
+        params.config.resIds = resId ? [resId] : [];
+        return params;
+    }
+
+    beforeVisibilityChange() {
+        if (this.pdfTemplate.editor_view) {
             return;
         }
-        this.attachmentLocation = `/web/content/${this.pdfTemplate.id}`;
+        return super.beforeVisibilityChange();
+    }
 
-        return Promise.all([
-            this.fetchAttachment(),
-        ]);
+    computePdfFields() {
+        const record = this.model.root;
+        const evalContext = record.evalContextWithVirtualIds;
+        const activeActions = this.pdfTemplate.activeActions;
+        activeActions.template = evaluateBooleanExpr(this.templateExpr, evalContext);
+        this.pdfFields = Object.entries(this.archInfo.fieldNodes).map(([key, conn]) => {
+            conn.position = evaluateExpr(conn.attrs.position || "{}");
+            const fieldReadonly = evaluateBooleanExpr(conn.readonly || "False", evalContext);
+            const readonly =
+                !activeActions.edit || fieldReadonly || !record.isInEdition || false;
+            if (readonly) {
+                conn.options.no_open = true;
+            }
+            return {
+                field: conn.field,
+                props: {
+                    id: key,
+                    name: conn.name,
+                    record,
+                    fieldInfo: conn,
+                    readonly,
+                    invisible: evaluateBooleanExpr(conn.invisible || "False", evalContext),
+                    required: evaluateBooleanExpr(conn.required || "False", evalContext),
+                },
+            };
+        });
     }
 
     async fetchAttachment() {
@@ -104,19 +130,8 @@ export class PdfFormController extends FormController {
             [[this.pdfTemplate.id], ["mimetype", "name"]],
             { context: this.props.context }
         );
-
         this.templateAttachment = attachment[0];
         this.PdfFormTemplate = attachment[0];
         this.pdfTemplate.hasTemplate = attachment.length > 0;
-        //this.isPDF = this.templateAttachment.mimetype.indexOf("pdf") > -1;
     }
-
-};
-
-//PdfFormController.template = 'PdfFormView.buttons';
-PdfFormController.props = {
-    ...standardViewProps,
-    Model: Function,
-    modelParams: Object,
-    archInfo: Object,
 }

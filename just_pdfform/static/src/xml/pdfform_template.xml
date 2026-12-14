@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="pdfForm.Template" xml:space="preserve">
-        <div class="o_form_view_container d-flex flex-column w-100 h-100"  t-ref="root">
+        <div class="o_form_view_container d-flex flex-column w-100 h-100" t-ref="this.rootRef">
             <Layout display="this.display" className="this.props.className">
-                <t t-set-slot="control-panel-create-button">
-                    <t t-if="this.canCreate">
-                        <button type="button" class="btn btn-secondary o_form_button_create" data-hotkey="c" t-on-click.stop="this.create">New</button>
-                    </t>
-                </t>
                 <t t-set-slot="layout-buttons">
                     <t t-if="this.env.inDialog">
                         <t t-if="this.footerArchInfo">
@@ -37,7 +32,7 @@
                 </t>
                 <t t-set-slot="control-panel-status-indicator">
                     <t t-if="this.canEdit">
-                        <FormStatusIndicator model="this.model" discard.bind="this.discard" save.bind="this.saveButtonClicked" />
+                        <FormStatusIndicator t-props="this.statusIndicator.props()" />
                     </t>
                 </t>
                 <t t-set-slot="control-panel-create-button">
@@ -51,14 +46,14 @@
     </t>
     <t t-name="pdfForm.TemplateBody" xml:space="preserve">
         <PdfFormTemplateTopBar t-if="this.defView" PdfFormTemplate="this.props.PdfFormTemplate" onTemplateNameChange="(e) => this.onTemplateNameChange(e)"/>
-        <iframe class="o_iframe o_sign_pdf_iframe w-100 h-100" t-ref="PDFIframe"  childEnv="props.childEnv" t-att-src="this.PDFViewerURL" t-att-disabled="this.props.hasSignRequests"/>
+        <iframe class="o_iframe o_sign_pdf_iframe w-100 h-100" t-ref="this.PDFIframe" t-att-src="this.PDFViewerURL" t-att-disabled="this.props.hasSignRequests"/>
     </t>
     <t t-name="pdfForm.TemplateTopBar" xml:space="preserve">
         <div class="o_sign_template_header_wrapper px-4 py-2 align-items-center d-md-flex">
             <div class="o_sign_template_header_document_name align-items-center d-flex me-auto">
-                <input type="file" multiple="false" accept="application/pdf, application/x-pdf, application/vnd.cups-pdf" class="o_input_file o_hidden" t-ref="fileInput" t-on-change="this.onFileChange" />
+                <input type="file" multiple="false" accept="application/pdf, application/x-pdf, application/vnd.cups-pdf" class="o_input_file o_hidden" t-ref="this.fileInputRef" t-on-change="this.onFileChange" />
                 <span t-on-click="this.editDisplayName" class="oi oi-filled me-2" data-icon="edit" title="Edit template name" role="img" aria-label="Edit template name"/>
-                <input type="text" t-ref="display-name" class="o_sign_template_name_input o_input" t-att-value="this.props.PdfFormTemplate.name"  t-att-size="this.displayNameSize" t-on-change="this.props.onTemplateNameChange" t-on-input="this.changeInputSize" t-on-keydown="this.onKeyDown"/>
+                <input type="text" t-ref="this.displayNameInput" class="o_sign_template_name_input o_input" t-att-value="this.props.PdfFormTemplate.name"  t-att-size="this.displayNameSize" t-on-change="this.props.onTemplateNameChange" t-on-input="this.changeInputSize" t-on-keydown="this.onKeyDown"/>
             </div>
             <div class="o_sign_template_tags_and_save align-items-center d-flex me-5 gap-2">
                 <label for="o_sign_template_is_readonly" style="width: 100%;display: inline-flex;align-items: center;">
@@ -77,7 +72,7 @@
             <div class="o_sign_field_type_toolbar_items">
                 <t t-foreach="this.fields" t-as="field" t-key="field.name">
                     <button type="button" t-attf-class="o_sign_field_type_button btn btn-secondary w-100 mb-1 bg-light rounded-1 shadow text-nowrap overflow-hidden text-truncate o_sign_{{this.fields[field].type}} " t-att-data-item-type-id="this.fields[field].type" t-att-data-item-name="this.fields[field].name" title="Drag &amp; Drop a field in the PDF">
-                        <t t-esc="this.fields[field].name"/>
+                        <t t-out="this.fields[field].name"/>
                     </button>
                 </t>
             </div>
@@ -86,14 +81,14 @@
     <t t-name="pdfForm.fieldCustomPopover" xml:space="preserve">
         <div class="d-flex flex-column" style="max-width: 25rem;">
             <div class="d-flex bg-opacity-25 bg-secondary justify-content-between align-items-center">
-                <span class="fs-3 fw-bold ps-2" t-esc="this.props.placeholder"/>
+                <span class="fs-3 fw-bold ps-2" t-out="this.props.placeholder"/>
                 <button type="button" title="Close" class="oi btn btn-default" data-icon="close_small" t-on-click="this.props.onClose"/>
             </div>
             <div class="d-flex p-2 flex-column" t-if="this.props.selection.length == 1">
                 <div class="mb-1 clearfix o_popover_placeholder">
                     <label for="o_sign_name" class="form-label fw-bold">Field Name</label>
                     <span class="form-control o_input" id="o_sign_name" >
-                        <t t-esc="this.props.name"/>
+                        <t t-out="this.props.name"/>
                     </span>
                 </div>
                 <div class="mb-2">
@@ -128,31 +123,31 @@
                                 <tr>
                                     <th colspan="3">page</th>
                                     <th colspan="3">
-                                        <t t-esc="this.props.position.page"/>
+                                        <t t-out="this.props.position.page"/>
                                     </th>
                                 </tr>
                                 <tr>
                                     <th>posX</th>
                                     <th>
-                                        <t t-esc="this.props.position.posX"/>
+                                        <t t-out="this.props.position.posX"/>
                                     </th>
                                     <th></th>
                                     <th></th>
                                     <th>posY</th>
                                     <th>
-                                        <t t-esc="this.props.position.posY"/>
+                                        <t t-out="this.props.position.posY"/>
                                     </th>
                                 </tr>
                                 <tr>
                                     <th>Width</th>
                                     <th>
-                                        <t t-esc="this.props.position.width"/>
+                                        <t t-out="this.props.position.width"/>
                                     </th>
                                     <th></th>
                                     <th></th>
                                     <th>Height</th>
                                     <th>
-                                        <t t-esc="this.props.position.height"/>
+                                        <t t-out="this.props.position.height"/>
                                     </th>
                                 </tr>
                             </tbody>
@@ -169,7 +164,7 @@
                         <option t-foreach="this.state.relatedFields" t-as="relField" 
                                 t-key="relField.name" 
                                 t-att-value="relField.name"
-                                t-esc="relField.field_description || relField.name"/>
+                                t-out="relField.field_description || relField.name"/>
                     </select>
                     <small class="text-muted">Display a field from the related record</small>
                 </div>
@@ -178,7 +173,7 @@
                     <select class="o_import_create_option form-select w-auto bg-light" t-custom-model="this.state.widget" t-on-change="(e) => this.onChange('widget', e.target.value)">
                         <option value=""/>
                         <option t-foreach="this.state.widgets" t-as="option" t-key="option" t-att-value="option[0]">
-                            <t t-esc="option[0]"/>
+                            <t t-out="option[0]"/>
                         </option>
                     </select>
                 </div>
@@ -225,7 +220,7 @@
     <t t-name="pdfForm.newField" xml:space="preserve">
         <div t-attf-class="{{this.classes}} o_sign_sign_item" type="text" t-att-data-id="this.id" t-att-style="this.style" xml:space="preserve">
             <p class="o_placeholder o_sign_field_alignment">
-                <t t-esc="this.placeholder"/>
+                <t t-out="this.placeholder"/>
             </p>
             <div t-attf-class="o_sign_config_area" xml:space="preserve">
                 <div class="o_sign_config_handle" aria-label="configuration" title="configuration">
