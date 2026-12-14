@@ -17,7 +17,7 @@ Customisation for  NKR
         'security/access_group.xml',
         'data/aged_partner_balance.xml',
         'data/ir_sequence.xml',
-        'views/ac_nkr_my_partner.xml',
+        'views/ac_nkr_sg_partner.xml',
         'views/ac_stock_location_view.xml',
         'views/ac_nkr_product_view.xml',
         'views/product_master_view.xml',
