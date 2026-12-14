@@ -62,13 +62,11 @@ class TestNkrMaster(TransactionCase):
         self.assertEqual(order.name, quotation_name.replace("Q", "O"))
 
     def test_purchase_order_type_on_invoice(self):
-        if "purchase.order.type" not in self.env:
-            self.skipTest("purchase_order_type is not installed")
         order_type = self.env["purchase.order.type"].create({"name": "Local"})
         product = self.env["product.product"].create({"name": "Part", "standard_price": 10})
         order = self.env["purchase.order"].create({
             "partner_id": self.customer.id,
-            "order_type_id": order_type.id,
+            "order_type": order_type.id,
             "order_line": [(0, 0, {"product_id": product.id, "product_qty": 1, "price_unit": 10})],
         })
         self.assertEqual(order._prepare_invoice()["purchase_order_type_id"], order_type.id)

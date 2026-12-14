@@ -15,7 +15,7 @@ class NkrPurchaseOrder(models.Model):
 
     def _prepare_invoice(self):
         invoice_vals = super()._prepare_invoice()
-        invoice_vals['purchase_order_type_id'] = self.order_type_id.id
+        invoice_vals['purchase_order_type_id'] = self.order_type.id
         return invoice_vals
 
 

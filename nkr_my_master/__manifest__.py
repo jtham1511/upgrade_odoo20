@@ -10,7 +10,7 @@ Customisation for  NKR
     - Last updated: 01-Oct-2026
     """,
     'author': 'Alitec Pte Ltd',
-    'depends': ['base', 'contacts', 'nkr_contacts', 'stock', 'sale', 'account', 'project', 'helpdesk', 'industry_fsm_sale',
+    'depends': ['base', 'contacts', 'nkr_contacts', 'purchase_order_type', 'stock', 'sale', 'account', 'project', 'helpdesk', 'industry_fsm_sale',
                 'account_reports', 'sale_order_type', 'project_sequence', 'l10n_gcc_invoice', 'sale_margin',
                 'stock_landed_costs'],
     'data': [
