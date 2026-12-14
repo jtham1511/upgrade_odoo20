@@ -1,7 +1,7 @@
 # Copyright Alitec (<http://alitec.sg>).
 {
     'name': 'NKR (MY) - Master',
-    'version': '18.0.0.88',
+    'version': "20.0.0.88",
     'category': 'Alitec - Custom',
     'summary': '',
     'description': """
@@ -14,7 +14,6 @@ Customisation for  NKR
                 'account_reports', 'sale_order_type', 'project_sequence', 'l10n_gcc_invoice', 'sale_margin',
                 'stock_landed_costs'],
     'data': [
-        'security/ir.model.access.csv',
         'security/access_group.xml',
         'data/aged_partner_balance.xml',
         'data/ir_sequence.xml',
@@ -38,6 +37,7 @@ Customisation for  NKR
         "views/account_move_line_view.xml",
         "views/sale_order_line_views.xml",
         'views/stock_landed_cost_views.xml',
+        'security/ir.access.csv',
     ],
     'installable': True,
     'auto_install': False,

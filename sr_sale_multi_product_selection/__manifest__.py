@@ -10,7 +10,7 @@
 
 {
     'name': "Sale Order Multi Product Selection",
-    'version': "18.0.0.0",
+    'version': "20.0.0.0",
     'summary': "This module allows you to select Multiple product in sale order at a time on single click.",
     "category": "Alitec - Other",
     'description': """
@@ -25,9 +25,9 @@
     'website': "sitaramsolutions.in",
     'depends': ['base', 'sale_management', 'product'],
     'data': [
-            'security/ir.model.access.csv',
         'views/sale.xml',
-        'views/product.xml'
+        'views/product.xml',
+        'security/ir.access.csv',
     ],
     'demo': [],
     "license": "OPL-1",

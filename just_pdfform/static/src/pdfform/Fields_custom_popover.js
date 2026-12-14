@@ -1,7 +1,7 @@
 /** @odoo-module **/
 
 import { _t } from "@web/core/l10n/translation";
-import { Component, useState } from "@odoo/owl";
+import { Component, proxy } from "@odoo/owl";
 import { sortBy } from "@web/core/utils/arrays";
 import { registry } from "@web/core/registry";
 import { normalizePosition, startResize } from "./utils";
@@ -31,7 +31,7 @@ export class FieldsCustomPopover extends Component {
 
         const isMany2one = this._isMany2oneField();
         
-        this.state = useState({
+        this.state = proxy({
             type: this.props.type,
             alignment: this.props.position.alignment,
             placeholder: this.props.placeholder,

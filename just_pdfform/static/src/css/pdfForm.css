@@ -10,7 +10,9 @@
   src: url("/web/static/src/libs/fontawesome/css/../fonts/fontawesome-webfont.woff2?v=4.7.0")
       format("woff2"),
     url("/web/static/src/libs/fontawesome/css/../fonts/fontawesome-webfont.woff?v=4.7.0")
-      format("woff");
+      format("woff"),
+    url("/web/static/src/libs/fontawesome/fonts/fontawesome-webfont.ttf?v=4.7.0")
+      format("truetype");
   font-weight: normal;
   font-style: normal;
   font-display: block;

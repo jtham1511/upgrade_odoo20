@@ -26,8 +26,8 @@ class SrMultiProductpurchase(models.TransientModel):
                 'name':line.name,
                 'product_qty':1,
                 'price_unit':line.standard_price,
-                'order_id': self._context.get('active_id'),
+                'order_id': self.env.context.get('active_id'),
                 'date_planned':datetime.today().strftime(DEFAULT_SERVER_DATETIME_FORMAT),
-                'product_uom' : line.uom_po_id.id or line.uom_id.id
+                'uom_id': line.uom_id.id
             })
         return

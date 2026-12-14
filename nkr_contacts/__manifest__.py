@@ -1,7 +1,7 @@
 # Copyright Alitec (<http://alitec.sg>).
 {
     'name': 'NKR - Contact',
-    'version': '18.0.0.0.1',
+    'version': "20.0.0.0.1",
     "category": "Alitec - Custom",
     'summary': '',
     'description': """

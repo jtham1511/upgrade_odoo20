@@ -2,7 +2,7 @@
 
 {
     "name": "just Digital Signature",
-    "version": "18.0.0.1",
+    "version": "20.0.0.1",
     "author": "justzxxw",
     "complexity": "easy",
     "depends": ["web"],

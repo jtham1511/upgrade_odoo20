@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_pdf_form_config,access_pdf_form_config,pdf.form.config,base.group_system,crud,
+access_pdf_form_config_user,access_pdf_form_config_user,pdf.form.config,base.group_user,cru,

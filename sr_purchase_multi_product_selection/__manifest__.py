@@ -10,7 +10,7 @@
 
 {
     'name': "Purchase Order Multi Product Selection",
-    'version': "18.0.0.1",
+    'version': "20.0.0.1",
     'summary': "This module allows you to select Multiple product in purchase order at a time on single click.",
     "category": "Alitec - Other",
     'description': """
@@ -25,9 +25,9 @@
     'website': "sitaramsolutions.in",
     'depends': ['base', 'purchase', 'product'],
     'data': [
-        'security/ir.model.access.csv',
         'views/purchase.xml',
-        'views/product.xml'
+        'views/product.xml',
+        'security/ir.access.csv',
     ],
     'demo': [],
     "license": "OPL-1",

@@ -9,7 +9,7 @@ import { isBinarySize } from "@web/core/utils/binary";
 import { fileTypeMagicWordMap, imageCacheKey } from "@web/views/fields/image/image_field";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 import { NameAndSignature } from "@web/core/signature/name_and_signature";
-import { Component, useState , onMounted} from "@odoo/owl";
+import { Component, proxy, onMounted } from "@odoo/owl";
 import { user } from "@web/core/user";
 
 const placeholder = "/web/static/img/placeholder.png";
@@ -32,7 +32,7 @@ export class DigitalSignField extends Component {
         this.displaySignatureRatio = 1;
 
         this.dialogService = useService("dialog");
-        this.state = useState({
+        this.state = proxy({
             isValid: true,
             showImage: false,
         });

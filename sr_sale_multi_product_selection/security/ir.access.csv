@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_sr_multi_product_user,sr.multi.product user,sr.multi.product,base.group_everyone,crud,
+access_sr_create_quotation_user,sr.create.quotation user,sr.create.quotation,base.group_everyone,crud,

@@ -13,6 +13,7 @@ from odoo import api, fields, models
 
 class SrMultiProduct(models.TransientModel):
     _name = 'sr.multi.product'
+    _description = 'Multi Product Sale'
 
     product_ids = fields.Many2many('product.product', string="Product")
 
@@ -20,6 +21,6 @@ class SrMultiProduct(models.TransientModel):
         for line in self.product_ids:
             self.env['sale.order.line'].create({
                 'product_id': line.id,
-                'order_id': self._context.get('active_id')
+                'order_id': self.env.context.get('active_id')
             })
         return

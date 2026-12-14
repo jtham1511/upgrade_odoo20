@@ -2,10 +2,9 @@
 
 {
     "name": "PDF Form and Report",
-    "version": "1.2.2",
+    "version": "20.0.1.2.2",
     "author": "justzxw",
     "complexity": "easy",
-    "depends": ["web"],
     "license": "AGPL-3",
     "category": "Tools",
     "description": """
@@ -18,20 +17,18 @@
                "static/description/Sale_order_contract_sign.png",
                "static/description/HR_PDF_Form_PDF_edit.png",
                ],
-    "depends": ["sale","hr"],
+    "depends": ["web", "sale", "hr"],
     "data": [
-        "security/ir.model.access.csv",
         "views/pdf_form_config_views.xml",
         "views/pdfformdemo.xml",
         "views/ir_ui_view.xml",
+        'security/ir.access.csv',
         ],
 
     "installable": True,
     "auto_install": False,
     'assets': {
         'web.assets_backend': [
-            'web/static/lib/jquery/jquery.js',
-            'web/static/src/legacy/js/libs/jquery.js',
             'just_pdfform/static/src/pdfform/*.js',
             'just_pdfform/static/src/xml/*.xml',
             'just_pdfform/static/src/fields/many2many_checkboxes_horizontal/*.js',

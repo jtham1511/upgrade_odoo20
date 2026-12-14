@@ -1,6 +1,6 @@
 import logging
 
-from odoo import models, fields, api, _, tools
+from odoo import models, fields
 from odoo.tools.safe_eval import safe_eval
 
 _logger = logging.getLogger(__name__)
@@ -19,8 +19,8 @@ class IrUiView(models.Model):
     )
 
     def _get_view_info(self):
-        # return {'pdfForm': {'icon': 'fa fa-code-fork'},'eReport': {'icon': 'fa fa-newspaper-o'}} | super()._get_view_info()
-        return {'pdfForm': {'icon': 'fa fa-code-fork'}} | super()._get_view_info()
+        # return {'pdfForm': {'icon': 'fork_right'},'eReport': {'icon': 'newspaper'}} | super()._get_view_info()
+        return {'pdfForm': {'icon': 'fork_right'}} | super()._get_view_info()
 
     #def _postprocess_tag_node(self, node, name_manager, node_info):
     #    if node.get('bg_color_field'):
@@ -86,7 +86,7 @@ class IrUiView(models.Model):
     def pdfform_edit(self):
         self.ensure_one()
         return {
-                'name': self.name +  _('edit'),
+                'name': self.name + self.env._('edit'),
                 'type': 'ir.actions.act_window',
                 'view_mode': 'pdfForm',
                 'view_id': self.id,
@@ -98,7 +98,7 @@ class IrUiView(models.Model):
     
     def _postprocess_access_rights(self, tree):
         for node in tree.xpath('//*[@groups_edit]'):
-            if not self.user_has_groups(node.get('groups_edit')):
+            if not self.env.user.has_groups(node.get('groups_edit')):
                 node.set('readonly', 'True')
             node.attrib.pop('groups_edit')
-        return super(IrUiView, self)._postprocess_access_rights(tree)
+        return super()._postprocess_access_rights(tree)

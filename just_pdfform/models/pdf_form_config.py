@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import models, fields, api, _
+from odoo import models, fields, api
 from odoo.exceptions import ValidationError
 
 class PdfFormConfig(models.Model):
@@ -27,27 +27,29 @@ class PdfFormConfig(models.Model):
             elif not record.name:
                 record.name = 'PDF Form'
     
-    @api.model
-    def create(self, vals):
+    @api.model_create_multi
+    def create(self, vals_list):
         """Auto-assign PDF Template ID on create"""
-        if vals.get('pdf_file') and not vals.get('pdf_template_id'):
-            # Create attachment and auto-assign ID
-            attachment = self.env['ir.attachment'].create({
-                'name': vals.get('pdf_filename', 'PDF Template'),
-                'type': 'binary',
-                'datas': vals['pdf_file'],
-                'res_model': self._name,
-                'mimetype': 'application/pdf',
-            })
-            vals['pdf_template_id'] = attachment.id
-            
-        result = super(PdfFormConfig, self).create(vals)
-        
+        for vals in vals_list:
+            if vals.get('pdf_file') and not vals.get('pdf_template_id'):
+                # Create attachment and auto-assign ID
+                attachment = self.env['ir.attachment'].create({
+                    'name': vals.get('pdf_filename', 'PDF Template'),
+                    'type': 'binary',
+                    'datas': vals['pdf_file'],
+                    'res_model': self._name,
+                    'mimetype': 'application/pdf',
+                })
+                vals['pdf_template_id'] = attachment.id
+
+        records = super().create(vals_list)
+
         # Auto-create PDF form view if PDF is uploaded
-        if result.pdf_file and result.pdf_template_id and result.model_id:
-            result._create_pdf_view()
-            
-        return result
+        for record in records:
+            if record.pdf_file and record.pdf_template_id and record.model_id:
+                record._create_pdf_view()
+
+        return records
     
     def write(self, vals):
         """Update PDF Template ID if PDF changes"""
@@ -64,7 +66,7 @@ class PdfFormConfig(models.Model):
                 })
                 vals['pdf_template_id'] = attachment.id
                 
-        result = super(PdfFormConfig, self).write(vals)
+        result = super().write(vals)
         
         # Update or create PDF form view if needed
         if vals.get('pdf_file') or vals.get('model_id'):
@@ -119,7 +121,7 @@ class PdfFormConfig(models.Model):
             self._create_pdf_view()
         
         return {
-            'name': _('Edit PDF Form'),
+            'name': self.env._('Edit PDF Form'),
             'type': 'ir.actions.act_window',
             'view_mode': 'pdfForm',
             'view_id': self.view_id.id,

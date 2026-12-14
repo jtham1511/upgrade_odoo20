@@ -10,7 +10,7 @@ import { evaluateExpr, evaluateBooleanExpr } from "@web/core/py_js/py";
 
 export const PdfFormView = {
     display_name: _t('Pdf Form'),
-    icon: 'fa-code-fork',
+    icon: 'fork_right',
     multi_record: false,
     searchable: false,
 

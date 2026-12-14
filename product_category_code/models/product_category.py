@@ -1,7 +1,7 @@
 # Copyright 2021 ACSONE SA/NV
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import _, api, fields, models
+from odoo import fields, models
 
 
 class ProductCategory(models.Model):
@@ -13,8 +13,10 @@ class ProductCategory(models.Model):
     )
     description = fields.Char()
 
-    @api.returns("self", lambda value: value.id)
-    def copy(self, default=None):
-        default = default or {}
-        default.setdefault("code", self.code + _("-copy"))
-        return super().copy(default)
+    def copy_data(self, default=None):
+        default = dict(default or {})
+        vals_list = super().copy_data(default=default)
+        if "code" not in default:
+            for category, vals in zip(self, vals_list):
+                vals["code"] = (category.code or "") + self.env._("-copy")
+        return vals_list

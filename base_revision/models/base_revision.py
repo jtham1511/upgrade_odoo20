@@ -4,7 +4,7 @@
 # Copyright 2020 Ecosoft Co., Ltd. (<http://ecosoft.co.th>)
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl.html).
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 
 
 class BaseRevision(models.AbstractModel):
@@ -44,33 +44,27 @@ class BaseRevision(models.AbstractModel):
 
     @api.depends("old_revision_ids")
     def _compute_revision_count(self):
-        res = self.with_context(active_test=False).read_group(
+        res = self.with_context(active_test=False)._read_group(
             domain=[("current_revision_id", "in", self.ids)],
-            fields=["current_revision_id"],
             groupby=["current_revision_id"],
+            aggregates=["__count"],
         )
-        revision_dict = {
-            x["current_revision_id"][0]: x["current_revision_id_count"] for x in res
-        }
+        revision_dict = {revision.id: count for revision, count in res}
         for rec in self:
             rec.revision_count = revision_dict.get(rec.id, 0)
 
-    _sql_constraints = [
-        (
-            "revision_unique",
-            "unique(unrevisioned_name, revision_number)",
-            "Reference and revision must be unique.",
-        )
-    ]
+    _revision_unique = models.Constraint(
+        'unique(unrevisioned_name, revision_number)',
+        "Reference and revision must be unique.",
+    )
 
-    @api.returns("self", lambda value: value.id)
     def copy(self, default=None):
         default = default or {}
         if "unrevisioned_name" not in default:
             default["unrevisioned_name"] = False
         rec = super().copy(default=default)
         if not rec.unrevisioned_name:
-            name_field = self._context.get("revision_name_field", "name")
+            name_field = self.env.context.get("revision_name_field", "name")
             rec.write({"unrevisioned_name": rec[name_field]})
         return rec
 
@@ -98,7 +92,7 @@ class BaseRevision(models.AbstractModel):
 
     @api.model_create_multi
     def create(self, vals_list):
-        name_field = self._context.get("revision_name_field", "name")
+        name_field = self.env.context.get("revision_name_field", "name")
         for vals in vals_list:
             if "unrevisioned_name" not in vals:
                 vals["unrevisioned_name"] = vals[name_field]
@@ -112,14 +106,14 @@ class BaseRevision(models.AbstractModel):
             # Calling  Copy method
             copied_rec = rec.copy_revision_with_context()
             if hasattr(self, "message_post"):
-                msg = _("New revision created: %s") % copied_rec.name
+                msg = self.env._("New revision created: %s", copied_rec.name)
                 copied_rec.message_post(body=msg)
                 rec.message_post(body=msg)
             revision_ids.append(copied_rec.id)
         action = {
             "type": "ir.actions.act_window",
             "view_mode": "list,form",
-            "name": _("New Revisions"),
+            "name": self.env._("New Revisions"),
             "res_model": self._name,
             "domain": "[('id', 'in', %s)]" % revision_ids,
             "target": "current",

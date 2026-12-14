@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+all_user_give_product_access_right,All.user.give.product.access.right,product.product,base.group_everyone,crud,
+access_sr_multi_product_purchase,access.sr.multi.product.purchase,sr.multi.product.purchase,base.group_everyone,crud,
+access_sr_create_request_for_quotation,access.sr.create.request.for.quotation,sr.create.request.for.quotation,base.group_everyone,crud,

@@ -39,13 +39,13 @@ class smart_warning(models.Model):
             warn.model = warn.ir_model_id and warn.ir_model_id.model or False
             warn.domain = "[]"
 
-    @api.depends("user_group_ids", "user_group_ids.users")
+    @api.depends("user_group_ids", "user_group_ids.user_ids")
     def _compute_access_user_ids(self):
         """
         Compute method for access_user_ids
         """
         for warn in self:
-            users = warn.user_group_ids.mapped("users")
+            users = warn.user_group_ids.user_ids
             warn.access_user_ids = [(6, 0, users.ids)]
 
     def _inverse_ir_model_id(self):

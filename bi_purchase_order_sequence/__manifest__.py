@@ -3,7 +3,7 @@
 
 {
     "name" : "Difference Sequences For Quotation/Purchase Order in Odoo.",
-    "version" : "18.0.0.2",
+    "version" : "20.0.0.2",
     "category": "Alitec - Other",
     'summary': 'Auto Assign Sequence on purchase order different sequence for RFQ and Purchase different sequence RFQ and Purchase unique Sequence PO unique Sequence quotation Sale Quotation Different Number Auto Assign Sequence number different RFQ Sequence',
     "description": """

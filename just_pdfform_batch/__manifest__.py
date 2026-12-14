@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Just PDF Form - Batch Printing',
-    'version': '18.0.1.0.0',
+    'version': "20.0.1.0.0",
     'category': 'Tools',
     'summary': 'Add batch/multi-record printing capability to just_pdfform',
     'description': """
@@ -29,8 +29,8 @@
     'author': 'TCSL',
     'depends': ['just_pdfform', 'web'],
     'data': [
-        'security/ir.model.access.csv',
         'wizard/batch_pdf_print_wizard_views.xml',
+        'security/ir.access.csv',
     ],
     'assets': {
         'web.assets_backend': [

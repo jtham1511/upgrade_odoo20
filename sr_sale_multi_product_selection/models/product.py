@@ -13,12 +13,13 @@ from odoo import fields, models, api
 
 class SrCreateQuotation(models.TransientModel):
     _name = "sr.create.quotation"
+    _description = "Create Sale Quotation"
 
     partner_id = fields.Many2one('res.partner', string="Partner")
 
     def create_quotation(self):
         sale_id = self.env['sale.order'].create({'partner_id': self.partner_id.id})
-        for product in self._context.get('active_ids'):
+        for product in self.env.context.get('active_ids'):
             self.env['sale.order.line'].create({'product_id': product,
                                                 'order_id': sale_id.id})
 

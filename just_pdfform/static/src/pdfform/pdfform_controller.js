@@ -1,7 +1,9 @@
 /** @odoo-module **/
 
 import { _t } from "@web/core/l10n/translation";
-import { Component, onWillUnmount, useEffect, useRef, onMounted, onWillRender,useState, onWillStart  } from "@odoo/owl";
+import { Component, onMounted, onWillStart, onWillUnmount, useEffect, usePlugin, useRef, useState } from "@odoo/owl";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
+import { onWillRender } from "@web/owl2/utils";
 import { standardViewProps } from "@web/views/standard_view_props";
 import { PdfFormTemplateBody } from "./pdfform_body";
 import { SearchBar } from "@web/search/search_bar/search_bar";
@@ -12,7 +14,6 @@ import { Field } from "@web/views/fields/field";
 import { FormController } from "@web/views/form/form_controller";
 import { FormStatusIndicator } from "@web/views/form/form_status_indicator/form_status_indicator";
 import { evaluateExpr, evaluateBooleanExpr } from "@web/core/py_js/py";
-import { useService } from "@web/core/utils/hooks";
 
 export class PdfFormController extends FormController {
     static template = 'pdfForm.Template';
@@ -29,7 +30,7 @@ export class PdfFormController extends FormController {
         this.pdfTemplate.editor_view = false;
         this.pdfTemplate.xmlDoc = this.archInfo.xmlDoc;
         this.fields = params.fields;
-        this.notification = useService("notification");
+        this.notification = usePlugin(NotificationPlugin);
 
         onWillRender(async () => {
             var self = this;

@@ -1,10 +1,13 @@
 /** @odoo-module **/
 
 import { _t } from "@web/core/l10n/translation";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { useService } from "@web/core/utils/hooks";
-import { Component, useRef, useState } from "@odoo/owl";
+import { Component, proxy, usePlugin } from "@odoo/owl";
 import { getDataURLFromFile } from "@web/core/utils/urls";
 import { checkFileSize } from "@web/core/utils/files";
+import { useRef } from "@web/owl2/utils";
+import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
 
 export class PdfFormTemplateTopBar extends Component {
     static template = "pdfForm.TemplateTopBar";
@@ -15,12 +18,12 @@ export class PdfFormTemplateTopBar extends Component {
 
     setup() {
         this.displayNameInput = useRef("display-name");
-        this.action = useService("action");
-        this.notification = useService("notification");
+        this.action = usePlugin(ActionManagerPlugin);
+        this.notification = usePlugin(NotificationPlugin);
         this.orm = useService("orm");
         this.fileInputRef = useRef("fileInput");
         this.http = useService("http");
-        this.state = useState({
+        this.state = proxy({
             isUploading: false,
         });
         this.template = this.props.PdfFormTemplate.xmlDoc.getElementsByTagName("pdfTemplate");

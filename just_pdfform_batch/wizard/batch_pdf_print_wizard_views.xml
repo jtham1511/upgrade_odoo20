@@ -51,7 +51,7 @@
                             name="action_print" 
                             type="object" 
                             class="btn-primary" 
-                            icon="fa-print"/>
+                            icon="print"/>
                     <button string="取消" 
                             special="cancel" 
                             class="btn-secondary"/>

@@ -165,7 +165,7 @@ export class PDFIframe {
     }
     if (this.allowEdit) {
       fieldElement.dataset.id = id;
-      //fieldElement.querySelector('.fa-times').addEventListener('click', this.deletepdfField(pdfField).bind(this));
+      //fieldElement.querySelector('[data-icon="close"]').addEventListener('click', this.deletepdfField(pdfField).bind(this));
       fieldElement.classList.add("o_sign_sign_item");
     }
 

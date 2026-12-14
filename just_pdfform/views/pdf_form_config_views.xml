@@ -41,7 +41,7 @@
                     <field name="model_id"/>
                     <field name="pdf_template_id"/>
                     <field name="pdf_filename" optional="show"/>
-                    <button name="action_open_pdf_editor" string="Edit" type="object" icon="fa-edit" invisible="not view_id"/>
+                    <button name="action_open_pdf_editor" string="Edit" type="object" icon="edit" icon_class="oi-filled" invisible="not view_id"/>
                 </list>
             </field>
         </record>

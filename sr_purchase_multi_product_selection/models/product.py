@@ -21,7 +21,7 @@ class SrCreateRequestForQuotation(models.TransientModel):
 
     def create_request_for_quotation(self):
         pur_id = self.env['purchase.order'].create({'partner_id': self.partner_id.id})
-        for product in self._context.get('active_ids'):
+        for product in self.env.context.get('active_ids'):
             line = self.env['product.product'].browse(product)
             self.env['purchase.order.line'].create({
                 'product_id': product,
@@ -30,7 +30,7 @@ class SrCreateRequestForQuotation(models.TransientModel):
                 'product_qty': 1,
                 'price_unit': line.standard_price,
                 'date_planned': datetime.today().strftime(DEFAULT_SERVER_DATETIME_FORMAT),
-                'product_uom': line.uom_po_id.id or line.uom_id.id
+                'uom_id': line.uom_id.id
             })
 
         action = self.env.ref('purchase.purchase_rfq').read()[0]

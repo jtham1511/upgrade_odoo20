@@ -56,7 +56,7 @@
             <field name="inherit_id" ref="hr.view_employee_form"/>
             <field name="arch" type="xml">
                 <xpath expr="//div[@name='button_box']" position="inside">
-                    <button name="%(just_pdfform.action_pdfform_fill)d" icon="fa-address-card" type="action" context="{'res_id': id}" invisible="not parent_id and not child_ids">
+                    <button name="%(just_pdfform.action_pdfform_fill)d" icon="contact_mail" icon_class="oi-filled" type="action" context="{'res_id': id}" invisible="not parent_id and not child_ids">
                         <div class="o_stat_info">
                             <span class="o_stat_text">HR Form</span>
                         </div>
@@ -95,7 +95,7 @@
                             <field name="qty_delivered" field_id="qty_delivered_0"/>
                             <field name="qty_invoiced" field_id="qty_invoiced_0"/>
                             <field name="price_unit" on_change="1" field_id="price_unit_0"/>
-                            <field name="tax_id" widget="many2many_tags" options="{'no_create': True}" on_change="1" field_id="tax_id_0"/>
+                            <field name="tax_ids" widget="many2many_tags" options="{'no_create': True}" on_change="1" field_id="tax_ids_0"/>
                             <field name="price_subtotal" field_id="price_subtotal_0"/>
                         </list>
                     </field>
@@ -125,7 +125,7 @@
                             <field name="qty_delivered" field_id="qty_delivered_0"/>
                             <field name="qty_invoiced" field_id="qty_invoiced_0"/>
                             <field name="price_unit" on_change="1" field_id="price_unit_0"/>
-                            <field name="tax_id" widget="many2many_tags" options="{'no_create': True}" on_change="1" field_id="tax_id_0"/>
+                            <field name="tax_ids" widget="many2many_tags" options="{'no_create': True}" on_change="1" field_id="tax_ids_0"/>
                             <field name="price_subtotal" field_id="price_subtotal_0"/>
                         </list>
                     </field>
@@ -185,21 +185,21 @@
                     <button type="action"
                        name="%(just_pdfform.action_pdf_contract_demo)d"
                        class="oe_stat_button"
-                       icon="fa-handshake-o "
+                       icon="handshake"
                        invisible="not require_signature" context="{'res_id': id}">
                         <field name="amount_total" widget="statinfo" string="Contract"/>
                     </button>
                     <button type="action"
                        name="%(just_pdfform.action_sale_order_report)d"
                        class="oe_stat_button"
-                       icon="fa-file"
+                       icon="description" icon_class="oi-filled"
                        invisible="not require_signature" context="{'res_id': id}">
                         <field name="amount_total" widget="statinfo" string="Report"/>
                     </button>
                     <button type="action"
                        name="%(just_pdfform.action_print_without_template)d"
                        class="oe_stat_button"
-                       icon="fa-print"
+                       icon="print"
                        invisible="not require_signature" context="{'res_id': id}">
                         <field name="amount_total" widget="statinfo" string="No_Background"/>
                     </button>

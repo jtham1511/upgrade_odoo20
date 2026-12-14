@@ -5,7 +5,7 @@
     "name": "Product Category Code",
     "summary": """
         Allows to define a code on product categories""",
-    "version": "18.0.1.0.0",
+    "version": "20.0.1.0.0",
     "author": "ACSONE SA/NV,Odoo Community Association (OCA)",
     "maintainers": ["rousseldenis"],
     "website": "https://github.com/OCA/product-attribute",

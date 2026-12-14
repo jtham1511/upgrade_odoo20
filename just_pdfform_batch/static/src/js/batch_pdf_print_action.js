@@ -1,8 +1,10 @@
 /** @odoo-module **/
 
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { registry } from "@web/core/registry";
-import { Component, onMounted, useRef, useState, xml } from "@odoo/owl";
+import { Component, onMounted, usePlugin, useRef, useState, xml } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
+import { ActionManagerPlugin } from "@web/webclient/actions/action_plugin";
 
 /**
  * 批量 PDF 打印客户端动作
@@ -16,7 +18,7 @@ class BatchPDFPrintAction extends Component {
             <div class="card shadow-lg" style="width: 600px;">
                 <div class="card-header bg-primary text-white">
                     <h4 class="mb-0">
-                        <i class="fa fa-print me-2"/>
+                        <i class="oi me-2" data-icon="print"/>
                         批量 PDF 打印
                     </h4>
                 </div>
@@ -24,7 +26,7 @@ class BatchPDFPrintAction extends Component {
                 <div class="card-body">
                     <div class="text-center mb-4">
                         <h2 class="display-4 text-primary">
-                            <span t-esc="state.processedCount"/> / <span t-esc="state.totalCount"/>
+                            <span t-esc="this.state.processedCount"/> / <span t-esc="this.state.totalCount"/>
                         </h2>
                         <p class="text-muted">已处理记录</p>
                     </div>
@@ -32,44 +34,44 @@ class BatchPDFPrintAction extends Component {
                     <div class="progress mb-3" style="height: 30px;">
                         <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" 
                              role="progressbar" 
-                             t-att-style="'width: ' + state.progress + '%'"
-                             t-att-aria-valuenow="state.progress"
+                             t-att-style="'width: ' + this.state.progress + '%'"
+                             t-att-aria-valuenow="this.state.progress"
                              aria-valuemin="0" 
                              aria-valuemax="100">
-                            <span class="fw-bold" t-esc="state.progress + '%'"/>
+                            <span class="fw-bold" t-esc="this.state.progress + '%'"/>
                         </div>
                     </div>
                     
-                    <div class="alert" t-att-class="state.status === 'error' ? 'alert-danger' : state.status === 'success' ? 'alert-success' : 'alert-info'" role="alert">
-                        <strong t-esc="state.message"/>
+                    <div class="alert" t-att-class="this.state.status === 'error' ? 'alert-danger' : this.state.status === 'success' ? 'alert-success' : 'alert-info'" role="alert">
+                        <strong t-esc="this.state.message"/>
                     </div>
                     
-                    <div t-if="state.status === 'printing'" class="text-center">
+                    <div t-if="this.state.status === 'printing'" class="text-center">
                         <div class="spinner-border text-primary" role="status">
                             <span class="visually-hidden">处理中...</span>
                         </div>
                         <p class="mt-2 text-muted">正在渲染 PDF 页面...</p>
                     </div>
                     
-                    <div t-if="state.status === 'error'" class="text-center mt-3">
-                        <button class="btn btn-secondary" t-on-click="closeAction">
-                            <i class="fa fa-times me-1"/>关闭
+                    <div t-if="this.state.status === 'error'" class="text-center mt-3">
+                        <button class="btn btn-secondary" t-on-click="this.closeAction">
+                            <i class="oi me-1" data-icon="close"/>关闭
                         </button>
                     </div>
                 </div>
             </div>
             
             <!-- 隐藏的 iframe 用于渲染 -->
-            <iframe t-ref="pdfIframe" 
+            <iframe t-custom-ref="pdfIframe" 
                     style="position: fixed; top: -9999px; left: -9999px; width: 1200px; height: 800px; border: none;"
-                    t-att-src="pdfViewerURL"/>
+                    t-att-src="this.pdfViewerURL"/>
         </div>
     `;
     
     setup() {
         this.orm = useService("orm");
-        this.notification = useService("notification");
-        this.action = useService("action");
+        this.notification = usePlugin(NotificationPlugin);
+        this.action = usePlugin(ActionManagerPlugin);
         
         this.iframeRef = useRef("pdfIframe");
         

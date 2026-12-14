@@ -1,13 +1,15 @@
 /** @odoo-module **/
 
 import { _t } from "@web/core/l10n/translation";
+import { NotificationPlugin } from "@web/core/notifications/notification_plugin";
 import { useService } from "@web/core/utils/hooks";
 import { PdfFormIframe } from "./pdfform_iframe";
 import { PdfFormTemplateTopBar } from "./pdfform_top_bar";
-import { Component, useRef, useEffect, onWillUnmount } from "@odoo/owl";
+import { Component, onWillUnmount, usePlugin } from "@odoo/owl";
 import { buildPDFViewerURL } from "./utils";
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { renderToString } from "@web/core/utils/render";
+import { useLayoutEffect, useRef } from "@web/owl2/utils";
 
 export class PdfFormTemplateBody extends Component {
     static template = "pdfForm.TemplateBody";
@@ -24,13 +26,13 @@ export class PdfFormTemplateBody extends Component {
 
     setup() {
         this.orm = useService("orm");
-        this.notification = useService("notification");
+        this.notification = usePlugin(NotificationPlugin);
         this.popover = useService("popover");
         this.dialog = useService("dialog");
         this.PDFIframe = useRef("PDFIframe");
         this.PDFViewerURL = buildPDFViewerURL(this.props.attachmentLocation, this.env.isSmall);
         this.defView = this.props.PdfFormTemplate.editor_view;
-        useEffect(
+        useLayoutEffect(
             () => {
                 return this.waitForPDF();
             },

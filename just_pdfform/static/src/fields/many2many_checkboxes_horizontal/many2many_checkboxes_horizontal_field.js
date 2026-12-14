@@ -1,11 +1,12 @@
 /** @odoo-module **/
 
-import { Component, onWillUnmount, onMounted, useRef } from "@odoo/owl";
+import { Component, onWillUnmount, onMounted } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useBus } from "@web/core/utils/hooks";
 import { debounce } from "@web/core/utils/timing";
 import { getFieldDomain } from "@web/model/relational_model/utils";
+import { useRef } from "@web/owl2/utils";
 import { useSpecialData } from "@web/views/fields/relational_utils";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
 

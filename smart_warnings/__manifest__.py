@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Smart Alerts",
-    "version": "18.0.1.0.9",
+    "version": "20.0.1.0.9",
     "category": "Alitec - Other",
     "author": "faOtools",
     "website": "https://faotools.com/apps/18.0/smart-alerts-18-0-smart-warnings-910",
@@ -14,9 +14,9 @@
     ],
     "data": [
         "security/security.xml",
-        "security/ir.model.access.csv",
         "views/smart_warning.xml",
-        "data/data.xml"
+        "data/data.xml",
+        'security/ir.access.csv',
     ],
     "assets": {
         "web.assets_backend": [

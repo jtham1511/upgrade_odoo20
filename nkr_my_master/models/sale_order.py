@@ -20,7 +20,7 @@ class SaleOrder(models.Model):
     def _prepare_invoice(self):
         invoice_vals = super()._prepare_invoice()
         invoice_vals['sale_type_id'] = self.type_id.id
-        all_coordinations = self.env['sale.order'].sudo().browse(self._context.get('active_ids')).mapped('sale_coordination_id')
+        all_coordinations = self.env['sale.order'].sudo().browse(self.env.context.get('active_ids')).mapped('sale_coordination_id')
         invoice_vals['sale_coordination_ids'] = all_coordinations.ids
         if self.assigned_sales_persion_id:
             invoice_vals['assigned_sales_persion_id'] = self.assigned_sales_persion_id.id

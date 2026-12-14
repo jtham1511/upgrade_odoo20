@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from odoo import models, fields, api, _
+from odoo import models, fields, api
 from odoo.exceptions import UserError
 import xml.etree.ElementTree as ET
 
@@ -102,10 +102,10 @@ class BatchPDFPrintWizard(models.TransientModel):
         active_model = self.env.context.get('active_model')
         
         if not active_ids:
-            raise UserError(_('请从列表视图中选择至少一条记录。'))
+            raise UserError(self.env._('请从列表视图中选择至少一条记录。'))
         
         if not active_model:
-            raise UserError(_('无法确定记录的模型。'))
+            raise UserError(self.env._('无法确定记录的模型。'))
         
         # 存储模型和记录 IDs
         import json
@@ -121,10 +121,11 @@ class BatchPDFPrintWizard(models.TransientModel):
         if view:
             res['view_id'] = view.id
         else:
-            raise UserError(_(
+            raise UserError(self.env._(
                 '未找到模型 %s 的 pdfForm 视图。\n'
-                '请确保该模型已配置 PDF Form 视图。'
-            ) % active_model)
+                '请确保该模型已配置 PDF Form 视图。',
+                active_model,
+            ))
         
         return res
     
@@ -133,7 +134,7 @@ class BatchPDFPrintWizard(models.TransientModel):
         self.ensure_one()
         
         if not self.pdf_template_id:
-            raise UserError(_(
+            raise UserError(self.env._(
                 '无法从视图中提取 PDF 模板 ID。\n'
                 '请检查 pdfForm 视图的定义是否包含 <pdfTemplate pdfid="..."> 标签。'
             ))
