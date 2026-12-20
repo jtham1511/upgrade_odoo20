@@ -14,13 +14,13 @@ class ProductTemplate(models.Model):
         readonly=True,
     )
 
+    @api.depends("seller_ids.product_code", "seller_ids.sequence")
     def _compute_supplier_product_code(self):
         for prod in self:
-            if prod.seller_ids:
-                seller = prod.seller_ids[0]
-                prod.supplier_product_code = seller.product_code
-            else:
-                prod.supplier_product_code = False
+            # sort by the model order: the cached one2many keeps records in
+            # creation order, so seller_ids[0] is not always the main vendor
+            seller = prod.seller_ids.sorted()[:1]
+            prod.supplier_product_code = seller.product_code or False
 
     @api.model
     def _search_supplier_product_code(self, operator, value):
