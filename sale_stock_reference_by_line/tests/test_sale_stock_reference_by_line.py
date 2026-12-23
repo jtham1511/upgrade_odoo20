@@ -23,7 +23,9 @@ class TestSaleStockReferenceByLine(TestSaleStockCommon):
         cls.route_model = cls.env["stock.route"]
         cls.rule_model = cls.env["stock.rule"]
         # Warehouse
-        cls.warehouse_id = cls.env.ref("stock.warehouse0")
+        cls.warehouse_id = cls.env["stock.warehouse"].search(
+            [("company_id", "=", cls.env.company.id)], limit=1
+        )
         # Create product category
         cls.product_ctg = cls._create_product_category()
         # Create Products
@@ -252,4 +254,4 @@ class TestSaleStockReferenceByLine(TestSaleStockCommon):
         # Check that only ONE move was created
         self.assertEqual(len(moves), 1)
         self.assertEqual(moves.product_uom_qty, 3.0)
-        self.assertEqual(moves.location_final_id, self.internal_dest)
+        self.assertEqual(moves.forecasted_location_id, self.internal_dest)

@@ -38,7 +38,6 @@ class SaleOrderLine(models.Model):
             return True
         precision = self.env["decimal.precision"].precision_get("Product Unit")
         procurements = []
-        groups = {}
         procured_line_ids = set()
         if not previous_product_uom_qty:
             previous_product_uom_qty = {}
@@ -62,6 +61,8 @@ class SaleOrderLine(models.Model):
 
             # Group the sales order lines with same procurement group
             # according to the group key
+            # The key is only unique within an order, so start afresh each time.
+            groups = {}
             for order_line in line.order_id.order_line:
                 line_group = order_line.stock_reference_id or False
                 if line_group:

@@ -8,6 +8,8 @@ from odoo.addons.base.tests.common import BaseCommon
 
 
 class TestSaleOrder(BaseCommon):
+    _test_user_groups = ("sales_team.group_sale_salesman_all_leads",)
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -17,6 +19,7 @@ class TestSaleOrder(BaseCommon):
         cls.company1 = cls.env["res.company"].create(
             {"name": "Test Company 1", "keep_name_so": False}
         )
+        cls._test_user.company_ids += cls.company1
         cls.order_company1 = cls.env["sale.order"].create(
             {
                 "name": "SQ/2023/001",
@@ -104,12 +107,12 @@ class TestSaleOrder(BaseCommon):
         self.assertEqual(order.name, "CustomName")
 
     def test_confirm_with_date_placeholder_prefix(self):
-        quotation_seq = self.env["ir.sequence"].search(
+        quotation_seq = self.env["ir.sequence"].sudo().search(
             Domain("code", "=", "sale.quotation")
             & Domain("company_id", "in", [self.env.company.id, False])
         )
         quotation_seq.write({"prefix": "SQ-%(y)s%(month)s%(day)s-", "padding": 4})
-        order_seq = self.env["ir.sequence"].search(
+        order_seq = self.env["ir.sequence"].sudo().search(
             Domain("code", "=", "sale.order")
             & Domain("company_id", "in", [self.env.company.id, False])
         )

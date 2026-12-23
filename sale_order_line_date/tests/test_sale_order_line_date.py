@@ -128,6 +128,8 @@ class TestSaleOrderLineDates(TestSaleCommon):
     def test_02_shipping_policies(self):
         """Test if dates are propagated correctly taking into
         account Shipping Policy"""
+        if "sale_delivery_split_date" in self.env.registry._init_modules:
+            self.skipTest("sale_delivery_split_date creates one picking per date")
         self.sale1.action_confirm()
         picking = self.sale1.picking_ids
         self.assertEqual(len(picking), 1)
