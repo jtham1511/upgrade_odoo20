@@ -1,8 +1,6 @@
 # Copyright 2021 ProThai Technology Co.,Ltd. (http://prothaitechnology.com)
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-import base64
-
 from odoo import api, fields, models
 
 
@@ -25,16 +23,16 @@ class PurchaseOrder(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if "company_id" in vals:
-                keep_name_po = (
-                    self.env["res.company"].browse(vals.get("company_id")).keep_name_po
-                )
-            else:
-                keep_name_po = self.env.company.keep_name_po
-
-            if not keep_name_po and vals.get("name", "New") == "New":
+            company = (
+                self.env["res.company"].browse(vals.get("company_id"))
+                or self.env.company
+            )
+            if not company.keep_name_po and vals.get("name", "New") == "New":
                 vals["name"] = (
-                    self.env["ir.sequence"].next_by_code("purchase.rfq") or "New"
+                    self.env["ir.sequence"]
+                    .with_company(company)
+                    .next_by_code("purchase.rfq")
+                    or "New"
                 )
 
         return super().create(vals_list)
@@ -49,7 +47,9 @@ class PurchaseOrder(models.Model):
                 po_number = (
                     order.po_number
                     if order.po_number != "New"
-                    else self.env["ir.sequence"].next_by_code("purchase.order")
+                    else self.env["ir.sequence"]
+                    .with_company(order.company_id)
+                    .next_by_code("purchase.order")
                 )
                 order.write(
                     {
@@ -62,6 +62,7 @@ class PurchaseOrder(models.Model):
         return super().button_confirm()
 
     def action_get_rfq_attachment(self):
+        self.ensure_one()
         rfq_pdf = self.env["ir.actions.report"]._render_qweb_pdf(
             "purchase.report_purchase_quotation", [self.id]
         )[0]
@@ -69,7 +70,7 @@ class PurchaseOrder(models.Model):
             {
                 "name": f"{self.name}.pdf",
                 "type": "binary",
-                "datas": base64.encodebytes(rfq_pdf),
+                "raw": rfq_pdf,
                 "res_model": self._name,
                 "res_id": self.id,
             }

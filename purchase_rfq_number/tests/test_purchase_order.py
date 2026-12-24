@@ -1,7 +1,6 @@
 # Copyright 2021 ProThai Technology Co.,Ltd. (http://prothaitechnology.com)
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from odoo.exceptions import UserError
 from odoo.tests import TransactionCase
 
 
@@ -10,18 +9,19 @@ class TestPurchaseOrder(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.purchase_order_model = cls.env["purchase.order"]
+        cls.partner = cls.env["res.partner"].create({"name": "Test Vendor"})
         company = cls.env.company
         company.keep_name_po = False
         company.auto_attachment_rfq = True
 
     def test_enumeration(self):
         order1 = self.purchase_order_model.create(
-            {"partner_id": self.env.ref("base.res_partner_1").id}
+            {"partner_id": self.partner.id}
         )
 
         purchase_for_quotation1_name = order1.name
         order2 = self.purchase_order_model.create(
-            {"partner_id": self.env.ref("base.res_partner_1").id}
+            {"partner_id": self.partner.id}
         )
         purchase_for_quotation2_name = order2.name
 
@@ -46,7 +46,7 @@ class TestPurchaseOrder(TransactionCase):
         order1 = self.purchase_order_model.create(
             {
                 "rfq_number": rfq_number,
-                "partner_id": self.env.ref("base.res_partner_1").id,
+                "partner_id": self.partner.id,
             }
         )
         purchase_for_quotation1_name = order1.name
@@ -58,8 +58,8 @@ class TestPurchaseOrder(TransactionCase):
     def test_error_confirmation_sequence(self):
         order = self.purchase_order_model.create(
             {
-                "partner_id": self.env.ref("base.res_partner_1").id,
-                "state": "done",
+                "partner_id": self.partner.id,
+                "state": "purchase",
             }
         )
         sequence_id = self.env["ir.sequence"].search(
@@ -69,10 +69,8 @@ class TestPurchaseOrder(TransactionCase):
             ]
         )
         next_name = sequence_id.get_next_char(sequence_id.number_next_actual)
-        try:
-            order.button_confirm()
-        except UserError:  # pylint: disable=except-pass
-            pass
+        # Confirming an already confirmed order does not consume a number
+        order.button_confirm()
         order.update({"state": "draft"})
         # Now the RFQ can be confirmed
         order.button_confirm()
@@ -81,7 +79,7 @@ class TestPurchaseOrder(TransactionCase):
     def test_auto_attachment_rfq(self):
         order = self.purchase_order_model.create(
             {
-                "partner_id": self.env.ref("base.res_partner_1").id,
+                "partner_id": self.partner.id,
                 "state": "draft",
             }
         )
