@@ -3,7 +3,7 @@
 import logging
 
 from odoo import api, fields, models
-from odoo.tools.safe_eval import safe_eval
+from odoo.tools.safe_eval import datetime as s_datetime, dateutil as s_dateutil, safe_eval, time as s_time
 
 _logger = logging.getLogger(__name__)
 
@@ -39,14 +39,15 @@ class smart_warning(models.Model):
             warn.model = warn.ir_model_id and warn.ir_model_id.model or False
             warn.domain = "[]"
 
-    @api.depends("user_group_ids", "user_group_ids.user_ids")
+    @api.depends("user_group_ids", "user_group_ids.user_ids",
+        "user_group_ids.implied_by_ids.all_implied_by_ids.user_ids")
     def _compute_access_user_ids(self):
         """
         Compute method for access_user_ids
         """
         for warn in self:
-            users = warn.user_group_ids.user_ids
-            warn.access_user_ids = [(6, 0, users.ids)]
+            user_ids = warn.user_group_ids.mapped("all_user_ids")
+            warn.access_user_ids = [(6, 0, user_ids.ids)]
 
     def _inverse_ir_model_id(self):
         """
@@ -168,7 +169,12 @@ If empty, it will be shown for everyone""",
         for warn in warnings:
             if warn.domain and warn.domain != "[]":
                 try:
-                    domain = [("id", "=", res_id)] + safe_eval(warn.domain)
+                    domain = [("id", "=", res_id)] + safe_eval(warn.domain, {
+                        "datetime": s_datetime,
+                        "context_today": s_datetime.datetime.now,
+                        "relativedelta": s_dateutil.relativedelta.relativedelta,
+                        "time": s_time,
+                    })
                     model_cl = self.env[res_model]
                     if self.env[res_model].with_context(active_test=False).search_count(domain, limit=1):
                         res.append(prepare_js_dict(warn))

@@ -3,8 +3,9 @@
 import { parseXML } from "@web/core/utils/xml";
 import { FormCompiler } from "@web/views/form/form_compiler";
 import { FormRenderer } from "@web/views/form/form_renderer";
-import { markup, onWillStart, onWillUpdateProps } from "@odoo/owl";
+import { markup } from "@odoo/owl";
 import { patch } from "@web/core/utils/patch";
+import { onWillStart, onWillUpdateProps, useState } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 
 
@@ -14,8 +15,7 @@ patch(FormRenderer.prototype, {
     */
     setup() {
         super.setup();
-        // FormRenderer's own state is used by the form compiler: extend it, do not replace it
-        this.state.smartAlerts = undefined;
+        this.state = useState({ smartWarnings: undefined });
         this.orm = useService("orm");
         onWillStart(async () => { await this._onRenderSmartAlerts(this.props) });
         onWillUpdateProps(async (nextProps) => { await this._onRenderSmartAlerts(nextProps) });
@@ -41,7 +41,7 @@ patch(FormRenderer.prototype, {
         else {
             smartAlerts = undefined
         };
-        this.state.smartAlerts = smartAlerts;
+        Object.assign(this.state, { smartAlerts: smartAlerts });
     },
 });
 

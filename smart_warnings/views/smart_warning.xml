@@ -9,7 +9,7 @@
                 <field name="name"/>
                 <field name="model"/>
                 <field name="css_class"/>
-                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
                 <group>
                     <filter string="Model" name="group_model" context="{'group_by':'model'}"/>
                     <filter string="Type" name="group_css_class" context="{'group_by':'css_class'}"/>
@@ -23,17 +23,14 @@
         <field name="arch" type="xml">
             <form>
                 <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <div class="oe_title">
                         <h1><field name="name" placeholder="Alert Title"/></h1>
                     </div>
                     <field name="description" colspan="2" placeholder="Add here alert body. HTML tags are possible"/>
                     <group>
                         <group>
-                            <field name="ir_model_id"
-                                   options="{'no_create_edit': 1, 'no_quick_create': 1, 'no_open': 1}"
-                                   domain="[('transient', '=', False), '|', ('access_ids.group_id.user_ids', '=', uid), ('access_ids.group_id', '=', False)]"
-                                   required="1"
-                            />
+                            <field name="ir_model_id" options="{'no_create_edit': 1, 'no_quick_create': 1, 'no_open': 1}" domain="[('transient', '=', False), '|', ('access_ids.group_id.user_ids', '=', uid), ('access_ids.group_id', '=', False)]" required="1"/>
                             <field name="model" invisible="1"/>
                             <field name="css_class"/>
                         </group>
@@ -45,7 +42,7 @@
                     </group>
                     <notebook invisible="not model">
                         <page string="Filters">
-                            <field name="domain" widget="domain" options="{'model': 'model'}"/>
+                            <field name="domain" widget="domain" options="{'model': 'model', 'allow_expressions': True}"/>
                         </page>
                     </notebook>
                 </sheet>
