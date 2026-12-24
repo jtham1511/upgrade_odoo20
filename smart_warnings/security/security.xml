@@ -12,10 +12,5 @@
         <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
         <field name="privilege_id" ref="smart_warnings.res_groups_privilege_smart_warnings"/>
     </record>
-    <record id="smart_warning_company_rule" model="ir.rule">
-        <field name="name">Smart Alerts: Multi Companies</field>
-        <field name="model_id" ref="model_smart_warning"/>
-        <field name="domain_force">["|", ("company_id", "=", False), ("company_id", "in", company_ids)]</field>
-    </record>
 
 </odoo>

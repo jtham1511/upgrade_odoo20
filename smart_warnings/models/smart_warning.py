@@ -171,7 +171,7 @@ If empty, it will be shown for everyone""",
                 try:
                     domain = [("id", "=", res_id)] + safe_eval(warn.domain, {
                         "datetime": s_datetime,
-                        "context_today": s_datetime.datetime.now,
+                        "context_today": lambda: fields.Date.context_today(self),
                         "relativedelta": s_dateutil.relativedelta.relativedelta,
                         "time": s_time,
                     })

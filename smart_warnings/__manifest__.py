@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     "name": "Smart Alerts",
-    "version": "19.0.1.0.12",
+    "version": "20.0.1.0.12",
     "category": "Productivity",
     "author": "faOtools",
     "website": "https://faotools.com/apps/19.0/smart-alerts-19-0-smart-warnings-1038",
@@ -14,7 +14,7 @@
     ],
     "data": [
         "security/security.xml",
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "views/smart_warning.xml",
         "data/data.xml"
     ],
