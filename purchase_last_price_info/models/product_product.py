@@ -87,8 +87,8 @@ class ProductProduct(models.Model):
                 rates = item.last_purchase_currency_id._get_rates(
                     item.last_purchase_line_id.company_id, item.last_purchase_date
                 )
-                item.last_purchase_price_currency_rate = rates.get(
+                item.last_purchase_price_currency_rate = rates[
                     item.last_purchase_currency_id.id
-                )
+                ][0]
             else:
                 item.last_purchase_price_currency_rate = 1

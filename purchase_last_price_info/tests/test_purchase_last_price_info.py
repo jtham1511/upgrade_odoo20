@@ -6,6 +6,7 @@ import datetime
 
 import odoo.tests.common as common
 from odoo import Command, fields
+from odoo.tests import Form, new_test_user
 
 
 class TestPurchaseLastPriceInfo(common.TransactionCase):
@@ -92,7 +93,7 @@ class TestPurchaseLastPriceInfo(common.TransactionCase):
                             "name": self.product_2.name,
                             "price_unit": 58,
                             "product_qty": 9,
-                            "product_uom_id": self.product_2.uom_id.id,
+                            "uom_id": self.product_2.uom_id.id,
                             "date_planned": fields.Datetime.now(),
                         },
                     ),
@@ -102,7 +103,7 @@ class TestPurchaseLastPriceInfo(common.TransactionCase):
                             "name": self.product_3.name,
                             "price_unit": 65,
                             "product_qty": 3,
-                            "product_uom_id": self.product_3.uom_id.id,
+                            "uom_id": self.product_3.uom_id.id,
                             "date_planned": fields.Datetime.now(),
                         },
                     ),
@@ -112,7 +113,7 @@ class TestPurchaseLastPriceInfo(common.TransactionCase):
                             "name": self.product.name,
                             "price_unit": 154.5,
                             "product_qty": 4,
-                            "product_uom_id": self.product.uom_id.id,
+                            "uom_id": self.product.uom_id.id,
                             "date_planned": fields.Datetime.now(),
                         },
                     ),
@@ -156,7 +157,7 @@ class TestPurchaseLastPriceInfo(common.TransactionCase):
                         0,
                         {
                             "product_id": self.product1.id,
-                            "product_uom_id": self.product1.uom_id.id,
+                            "uom_id": self.product1.uom_id.id,
                             "price_unit": self.product1.standard_price,
                             "name": self.product1.name,
                             "date_planned": fields.Datetime.now(),
@@ -178,7 +179,7 @@ class TestPurchaseLastPriceInfo(common.TransactionCase):
                         0,
                         {
                             "product_id": self.product1.id,
-                            "product_uom_id": self.product1.uom_id.id,
+                            "uom_id": self.product1.uom_id.id,
                             "price_unit": self.product1.standard_price,
                             "name": self.product1.name,
                             "date_planned": fields.Datetime.now(),
@@ -232,3 +233,71 @@ class TestPurchaseLastPriceInfo(common.TransactionCase):
         self.assertEqual(self.partner, self.product1.last_purchase_supplier_id)
         purchase_order2.button_cancel()
         self.assertEqual(purchase_order2.state, "cancel")
+
+    def _confirm_order(self, product, price_unit, date_order, currency=None):
+        order = self.purchase_model.create(
+            {
+                "partner_id": self.partner.id,
+                "currency_id": (currency or self.currency).id,
+                "date_order": date_order,
+                "order_line": [
+                    Command.create(
+                        {
+                            "product_id": product.id,
+                            "price_unit": price_unit,
+                            "product_qty": 1,
+                        }
+                    )
+                ],
+            }
+        )
+        order.button_confirm()
+        return order
+
+    def test_currency_rate_is_the_one_used_by_odoo(self):
+        self._create_currency_rate(self.currency_extra, "2001-01-01", 4.0)
+        self._create_currency_rate(self.currency_extra, "2002-01-01", 5.0)
+        order = self._confirm_order(
+            self.product, 10, "2001-06-01 12:00:00", self.currency_extra
+        )
+        self.assertTrue(self.product.show_last_purchase_price_currency_rate)
+        self.assertEqual(self.product.last_purchase_price_currency_rate, 4.0)
+        self.assertEqual(
+            self.product.product_tmpl_id.last_purchase_price_currency_rate, 4.0
+        )
+        self.assertAlmostEqual(
+            self.product.last_purchase_price_currency_rate,
+            self.currency._convert(
+                1,
+                self.currency_extra,
+                order.company_id,
+                order.date_order,
+                round=False,
+            ),
+        )
+
+    def test_product_forms(self):
+        self._confirm_order(self.product, 42, "2001-06-01 12:00:00")
+        user = new_test_user(
+            self.env,
+            login="last_price_purchase",
+            groups="purchase.group_purchase_user,product.group_product_manager",
+        )
+        for record, view in (
+            (self.product, "product.product_normal_form_view"),
+            (self.product.product_tmpl_id, "product.product_template_only_form_view"),
+        ):
+            with Form(record.with_user(user), view=view) as form:
+                self.assertEqual(form.last_purchase_price, 42)
+                self.assertEqual(form.last_purchase_supplier_id, self.partner)
+
+    def test_user_without_purchase_access(self):
+        """The price is in the product lists, which are open to every user"""
+        self._confirm_order(self.product, 42, "2001-06-01 12:00:00")
+        user = new_test_user(
+            self.env, login="last_price_no_purchase", groups="base.group_user"
+        )
+        self.env.invalidate_all()
+        for record in (self.product, self.product.product_tmpl_id):
+            values = record.with_user(user).read(["name", "last_purchase_price"])[0]
+            self.assertEqual(values["last_purchase_price"], 0)
