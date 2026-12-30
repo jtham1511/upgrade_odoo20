@@ -48,7 +48,7 @@
                                             <field
                                             name="discount"
                                             class="oe_inline"
-                                        /> %%
+                                        /> %
                                         </div>
                                     </group>
                                 </sheet>

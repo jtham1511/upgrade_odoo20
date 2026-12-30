@@ -6,8 +6,9 @@
     <t t-name="sale_order_line_price_history.price_history_widget">
         <a
             tabindex="0"
-            t-on-click="viewPriceHistory"
-            class="fa fa-history"
+            t-on-click="this.viewPriceHistory"
+            class="oi cursor-pointer"
+            data-icon="history"
             title="Price History"
         />
     </t>
